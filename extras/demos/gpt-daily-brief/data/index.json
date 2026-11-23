@@ -1,7 +1,12 @@
 {
   "schemaVersion": 1,
-  "latest": "2026-11-18",
+  "latest": "2026-11-23",
   "briefs": [
+    {
+      "date": "2026-11-23",
+      "title": "Daily Brief — Monday, 23 November 2026",
+      "file": "2026-11-23.json"
+    },
     {
       "date": "2026-11-18",
       "title": "Daily Brief — Wednesday, 18 November 2026",
