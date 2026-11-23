@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "title": "Daily Brief — Monday, 23 November 2026",
+  "generatedAt": "2026-11-23T03:15:03.224Z",
+  "readingTime": "10–15 min",
+  "sections": [
+    {
+      "id": "paris_events",
+      "number": 1,
+      "title": "Istanbul events — 25–27 November",
+      "content": "<p>Three concerts worth considering before returning to Paris:</p>\n<ul><li><strong>Wednesday 25 November, 20:00 — İstanbul Mozart Players with Sergey Malov</strong>, Süreyya Operası, Kadıköy. Malov appears as both soloist and conductor; he is particularly interesting for his work across violin, historical performance and <em>violoncello da spalla</em>. Tickets start at <strong>₺325</strong>. <a href=\"https://sureyyaoperasi.kadikoy.bel.tr/tr/programlar/istanbul-mozart-players-964\" target=\"_blank\" rel=\"noopener noreferrer\">Programme</a> · <a href=\"https://www.biletix.com/etkinlik/5FISB/TURKIYE/tr/music-istanbul-mozart-players-sef-ve-solist-sergey-malov-25-11-2026-istanbul\" target=\"_blank\" rel=\"noopener noreferrer\">Tickets</a>.</li><li><strong>Wednesday 25 November, 20:00 — TRT İstanbul Radyosu Jazz Orchestra</strong>, AKM Tiyatro Salonu, Taksim. A full jazz-orchestra programme conducted by Cem Tuncer. An alternative to the Malov concert, unfortunately scheduled at exactly the same time. <a href=\"https://akmistanbul.gov.tr/tr/etkinlik/trt-istanbul-radyosu-hafif-muzik-ve-caz-orkestrasi\" target=\"_blank\" rel=\"noopener noreferrer\">Official programme</a> · <a href=\"https://www.sanatcepte.gov.tr/etkinlik/etkinlik-detay/trt-istanbul-radyosu-hafif-muzik-ve-caz-orkestrasi-konseri-akm\" target=\"_blank\" rel=\"noopener noreferrer\">Tickets</a>.</li><li><strong>Friday 27 November, 20:00 — Mirabassi / Di Modugno / Balducci Trio</strong>, Cemal Reşit Rey Concert Hall, Harbiye. Clarinet, guitar and double bass, combining Italian jazz with Mediterranean and South American influences. A less conventional chamber-jazz lineup; tickets start at <strong>₺99</strong>. <a href=\"https://www.biletix.com/etkinlik/5CRSD/TURKIYE/tr/music-mirabassi-di-modugno-balducci-trio-27-11-2026-istanbul\" target=\"_blank\" rel=\"noopener noreferrer\">Programme and tickets</a>.</li></ul>"
+    },
+    {
+      "id": "cs_ai",
+      "number": 2,
+      "title": "CS and AI developments",
+      "content": "<p><strong>3D reconstruction by explaining the image rather than predicting the answer.</strong> <a href=\"https://arxiv.org/abs/2611.25061\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Infer3D</em></a>, submitted 18 November, takes a different approach to single-image 3D reconstruction. Instead of relying solely on a network that predicts geometry in one forward pass, it searches for latent scene parameters whose rendered appearance matches the input image. A frozen 3D reconstruction model constrains that search to plausible, multiview-consistent geometry.</p>\n<p>The authors report improved reconstruction on unfamiliar viewpoints and scene conditions, with adaptive test-time computation for difficult inputs. The interesting trade-off is <strong>amortized inference versus iterative inference</strong>: a fast learned guess may generalize worse than an optimization procedure that spends extra computation explaining an unusual observation. The paper does not establish that this extra computation is worthwhile for latency-sensitive production systems.</p>\n<p><strong>Tracking objects when they merge and split.</strong> <a href=\"https://arxiv.org/abs/2611.26269\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Tracking Objects Through Assembly and Decomposition</em></a>, submitted 19 November, addresses a limitation of ordinary object tracking: an object can cease to exist as a separately visible entity when parts are assembled, and reappear when something is disassembled.</p>\n<p>The proposed <strong>Atlas</strong> system reasons over video forwards and backwards, using the observation that assembly becomes decomposition under time reversal. Rather than merely maintaining bounding-box identities, it seeks to recover how object identities transform. This is relevant to robotics and manipulation, where tracking a screwdriver is comparatively easy but tracking which components now belong to an assembled mechanism is not.</p>"
+    },
+    {
+      "id": "technical_idea",
+      "number": 3,
+      "title": "Technical idea — rollback union-find",
+      "content": "<p>A disjoint-set union (DSU) structure efficiently answers questions like <em>are vertices A and B connected?</em> when edges are only added. But deleting an edge is awkward: one connected component might need to split.</p>\n<p>If all updates and queries are known in advance, <strong>offline dynamic connectivity</strong> offers a different solution:</p>\n<ol><li>Represent each edge's active lifetime as an interval on a timeline.</li><li>Put these intervals into a segment tree over time.</li><li>Traverse the tree, temporarily adding each node's edges to a DSU.</li><li>When returning from a subtree, <strong>undo</strong> those unions.</li></ol>\n<p>The trick is a <em>rollback DSU</em>: every successful union records the parent and size changes needed to reverse it. Union by size keeps trees shallow, but ordinary path compression is avoided because it would make rollback much harder to manage.</p>\n<p>This converts a seemingly difficult deletion problem into <strong>additions plus reversible state</strong>. The broader pattern is useful in backtracking algorithms: sometimes restoring an earlier state is cheaper and simpler than supporting arbitrary mutations directly. <a href=\"https://algorithms.alexli.ca/offline-dynamic-connectivity/\" target=\"_blank\" rel=\"noopener noreferrer\">Implementation and explanation</a>.</p>"
+    },
+    {
+      "id": "non_cs_science",
+      "number": 4,
+      "title": "Non-CS science — an implant powered by blood sugar",
+      "content": "<p>A study published in <em>Nature</em> on <strong>18 November</strong> describes an experimental implant called <strong>NeuroAxis</strong>, which uses glucose from the body's surroundings to generate electricity and deliver nerve stimulation intended to regulate metabolism.</p>\n<p>The researchers tested it in rats with type 1 and type 2 diabetes. The device stimulated a nerve–immune signalling pathway; the experiments reported improvements in glucose regulation and inflammatory markers. The mechanism matters because inflammation and immune signalling contribute to metabolic disease alongside insulin itself.</p>\n<p>In principle, a device powered by glucose could avoid some battery-replacement problems associated with implanted electronics. But the important limitation is straightforward: <strong>these were rat experiments, not a demonstrated human diabetes treatment</strong>. Long-term safety, device durability, implantation risks and whether the effect translates to people remain open questions. <a href=\"https://www.nature.com/articles/s41586-026-11251-7\" target=\"_blank\" rel=\"noopener noreferrer\">Original research</a> · <a href=\"https://www.nature.com/articles/d41586-026-03377-5\" target=\"_blank\" rel=\"noopener noreferrer\">Nature's accessible explanation</a>.</p>"
+    },
+    {
+      "id": "geopolitics",
+      "number": 5,
+      "title": "Geopolitics — four developments",
+      "content": "<ul><li><strong>COP31 / Turkey:</strong> The UN climate summit in Antalya ended on <strong>22 November without an overarching agreement</strong>, after countries failed to find common wording on fossil fuels. The EU and other delegations rejected a draft that omitted them. The consequence is not the cancellation of existing climate agreements; it is the failure to establish a new common political direction at this summit. <a href=\"https://www.reuters.com/sustainability/cop/cop31-climate-deal-balance-after-fractious-talks-2026-11-22/\" target=\"_blank\" rel=\"noopener noreferrer\">Reuters</a> · <a href=\"https://apnews.com/article/f6e36c4caf13ec6fed57c9f077cbd067\" target=\"_blank\" rel=\"noopener noreferrer\">AP</a>.</li><li><strong>Myanmar / international law:</strong> On <strong>19 November</strong>, the International Court of Justice found that Myanmar committed genocide against the Rohingya during the military's 2017 operations in Rakhine State, in the case brought by The Gambia. The judgment is a major finding of state responsibility, but enforcement, accountability for individuals and safe conditions for Rohingya refugees remain distinct problems. <a href=\"https://iimm.un.org/icj-gambia-v-myanmar\" target=\"_blank\" rel=\"noopener noreferrer\">UN investigative mechanism</a> · <a href=\"https://myanmar.un.org/en/326406-statement-secretary-general-international-court-justice-judgment-%E2%80%9C-gambia-v-myanmar%E2%80%9D\" target=\"_blank\" rel=\"noopener noreferrer\">UN statement</a>.</li><li><strong>EU / Indonesia:</strong> The EU and Indonesia signed trade and investment agreements on <strong>21 November</strong>, following negotiations begun in 2016. The economic purpose is to lower trade barriers and diversify commercial relationships with Southeast Asia's largest economy. Signing is not the same as completing the remaining approval procedures, so the projected tariff benefits are not all immediate. <a href=\"https://policy.trade.ec.europa.eu/eu-trade-relationships-country-and-region/countries-and-regions/indonesia_en\" target=\"_blank\" rel=\"noopener noreferrer\">European Commission</a>.</li><li><strong>Iran / Bahrain:</strong> Bahrain reported that an Iranian attack hit a civilian industrial facility on <strong>21 November</strong>, causing a fire but no injuries. Iran's Revolutionary Guards said they targeted US military positions in Bahrain, which hosts the US Fifth Fleet; that account was not independently established in the report. The competing descriptions matter because attacks near military infrastructure can also expose civilian facilities to the conflict. <a href=\"https://www.reuters.com/world/middle-east/bahrain-warns-residents-potential-threat-iran-conflict-persists-2026-11-21/\" target=\"_blank\" rel=\"noopener noreferrer\">Reuters</a>.</li></ul>"
+    },
+    {
+      "id": "marxist_fragment",
+      "number": 6,
+      "title": "Marxist fragment — the limits of distributive principles",
+      "content": "<p>Karl Marx, <a href=\"https://www.marxists.org/archive/marx/works/1875/gotha/ch01.htm\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Critique of the Gotha Programme</em>, Part I (1875)</a>:</p>\n<blockquote><p>“Right can never be higher than the economic structure of society and its cultural development conditioned thereby.”</p></blockquote>\n<p>Marx was criticizing the draft programme for the unification of German socialist parties, particularly its abstract language about equal rights and fair distribution. His argument is that a society emerging from capitalism cannot simply legislate away the material limitations and inherited social relations that shape distribution.</p>\n<p>There is a useful distinction here between <strong>equality as a legal rule</strong> and <strong>equality in actual circumstances</strong>. Even distributing goods in proportion to labour performed gives different results to people with different capacities and needs. Marx's proposed higher communist principle is therefore conditional on a transformation of production and social life, not merely on replacing one formula for dividing goods with another.</p>"
+    },
+    {
+      "id": "philosophy_fragments",
+      "number": 7,
+      "title": "Two philosophy and political fragments",
+      "content": "<p><strong>Hannah Arendt — power is not the same thing as violence.</strong> “Power and violence are opposites; where the one rules absolutely, the other is absent.” — <a href=\"https://www.nybooks.com/articles/1969/02/27/a-special-supplement-reflections-on-violence/\" target=\"_blank\" rel=\"noopener noreferrer\"><em>Reflections on Violence</em> (1969), later developed in <em>On Violence</em></a>.</p>\n<p>Arendt treats power as something sustained by people acting together, while violence is instrumental coercion that can destroy power without necessarily creating legitimate authority. The distinction helps explain why a regime can possess extraordinary weapons while becoming politically fragile. It is also contestable: real states often maintain authority through a mixture of consent, organisation and coercion.</p>\n<p><strong>Michael Oakeshott — a conservative disposition.</strong> “To be conservative, then, is to prefer the familiar to the unknown” — <a href=\"https://www.dpmms.cam.ac.uk/~tef10/oakeshott.html\" target=\"_blank\" rel=\"noopener noreferrer\"><em>On Being Conservative</em> (1956)</a>.</p>\n<p>Oakeshott's defence of conservatism is partly about the risks of treating political institutions as systems that can be redesigned from first principles. It is a serious warning about unintended consequences, but not a sufficient argument against transformation: the familiar may be durable precisely because those disadvantaged by it lack the power to change it.</p>"
+    },
+    {
+      "id": "french_usage",
+      "number": 8,
+      "title": "French usage — en vouloir à quelqu’un",
+      "content": "<p><strong>“Je t'en veux”</strong> means <em>I'm upset with you / I hold it against you</em>, not <em>I want you</em>. The construction is <strong>en vouloir à quelqu'un de quelque chose</strong>.</p>\n<p>For example, <strong>“Je t'en veux pas d'avoir annulé”</strong> means <em>I don't hold it against you for cancelling</em>. In everyday speech, the <em>ne</em> is commonly omitted. Compare <strong>“J'en veux”</strong> (<em>I want some</em>), where the same-looking words mean something completely different because there is no person introduced by <em>à</em>. <a href=\"https://www.dictionnaire-academie.fr/article/A9V1230\" target=\"_blank\" rel=\"noopener noreferrer\">Académie française</a>.</p>"
+    },
+    {
+      "id": "music",
+      "number": 9,
+      "title": "Music corner",
+      "content": "<p>Three direct recommendations. <a href=\"https://www.youtube.com/watch_videos?video_ids=_ybJXf7ez0Q,FE1t6lUVB_k,p3tErZ5LUJY\" target=\"_blank\" rel=\"noopener noreferrer\">Open the three-video YouTube queue</a>.</p>",
+      "queue": "https://www.youtube.com/watch_videos?video_ids=_ybJXf7ez0Q,FE1t6lUVB_k,p3tErZ5LUJY",
+      "items": [
+        {
+          "type": "classical",
+          "label": "Classical",
+          "piece": "Rebecca Clarke — Morpheus, for viola and piano — Katarzyna Bryła / Jeffrey Sykes",
+          "performer": "Katarzyna Bryła, viola; Jeffrey Sykes, piano",
+          "videoId": "_ybJXf7ez0Q",
+          "description": "Roughly eight minutes of long-breathed melodic writing and shifting, impressionistic harmony. The viola's darker register gives this a different character from Amy Beach's Romance, while retaining the lyrical continuity that made that piece successful. The piano is a genuine partner rather than simple accompaniment.",
+          "url": "https://www.youtube.com/watch?v=_ybJXf7ez0Q"
+        },
+        {
+          "type": "jazz",
+          "label": "Jazz",
+          "piece": "Clifford Brown & Max Roach — Joy Spring",
+          "performer": "Clifford Brown & Max Roach",
+          "videoId": "FE1t6lUVB_k",
+          "description": "A 1954 hard-bop recording built around an unusually buoyant, tightly shaped tune. Brown's melodic phrasing and the rhythm section's momentum give it energy without reducing the piece to an extended groove. This is a test of classic quintet interplay beyond the Roy Hargrove recording you liked particularly strongly.",
+          "url": "https://www.youtube.com/watch?v=FE1t6lUVB_k"
+        },
+        {
+          "type": "other",
+          "label": "Other",
+          "piece": "Hiatus Kaiyote — Breathing Underwater (official artist video)",
+          "performer": "Hiatus Kaiyote",
+          "videoId": "p3tErZ5LUJY",
+          "description": "Neo-soul with an unusually mobile harmonic language, intricate rhythm and a prominent vocal melody. The attraction is how the arrangement continually shifts underneath the lead rather than leaving an interesting groove feeling unfinished.",
+          "url": "https://www.youtube.com/watch?v=p3tErZ5LUJY"
+        }
+      ]
+    },
+    {
+      "id": "unrelated_fact",
+      "number": 10,
+      "title": "Unrelated fact — Sweden once had 30 February",
+      "content": "<p><strong>30 February 1712 was a real date in Sweden.</strong> It was not the result of a particularly unusual astronomical year, but a failed attempt at calendar reform.</p>\n<p>Sweden had planned to move gradually from the Julian calendar toward the Gregorian calendar by omitting leap days over several decades. The plan was implemented inconsistently, leaving the country out of step with both systems. To return to the Julian calendar, Sweden added an extra leap day in 1712: after 29 February came <strong>30 February</strong>.</p>\n<p>Sweden eventually made the full Gregorian transition in <strong>1753</strong>. The episode is a reminder that calendar dates are social and administrative conventions layered over astronomical cycles; even apparently universal systems have histories of incompatible local implementations. <a href=\"https://www.tondering.dk/claus/cal/gregorian.php\" target=\"_blank\" rel=\"noopener noreferrer\">Calendar history</a> · <a href=\"https://www.timeanddate.com/date/february-30.html\" target=\"_blank\" rel=\"noopener noreferrer\">Timeanddate</a>.</p>"
+    },
+    {
+      "id": "puzzle",
+      "number": 11,
+      "title": "Puzzle — the island of chameleons",
+      "content": "<p>An island contains <strong>13 red, 15 green and 17 blue chameleons</strong>.</p>\n<p>Whenever two chameleons of <em>different</em> colours meet, both immediately change to the third colour. For example, a red chameleon meeting a green one turns both blue. Chameleons of the same colour do not change when they meet.</p>\n<p>You may choose the sequence of encounters arbitrarily.</p>\n<p><strong>Can you arrange things so that eventually all 45 chameleons have the same colour?</strong></p>\n<p>The challenge is to find either a sequence that succeeds or a reason no sequence could possibly succeed. Rather than simulating encounters indefinitely, consider whether some mathematical property remains unchanged by every encounter.</p>\n<p><a href=\"https://ernie55ernie.github.io/assets/chameleon_island.html\" target=\"_blank\" rel=\"noopener noreferrer\">Original puzzle and interactive exploration</a> — explore after attempting it; related explanations may reveal the answer.</p>"
+    }
+  ]
+}
