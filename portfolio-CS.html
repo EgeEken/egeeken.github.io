@@ -8,13 +8,400 @@
     <link rel="icon" href="assets/favicon.png" type="image/png">
     <script src="script.js" defer></script>
     <title>Ege - Computer Science Portfolio</title>
+
+    <style>
+        #slop-toggle-label {
+            isolation: isolate;
+            overflow: hidden;
+            color: #190d30;
+            font-weight: 800;
+            background: linear-gradient(110deg, #ff75b7, #ffed81, #91ffc2, #9bdcff, #d1a2ff, #ff75b7);
+            background-size: 300% 100%;
+            border: 1px solid #fff;
+            box-shadow: 0 0 18px #ff8bd999, inset 0 1px 6px #fff;
+            animation: slop-rainbow 5s linear infinite;
+        }
+        #slop-toggle-label::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 35%, #fff9 50%, transparent 65%);
+            transform: translateX(-110%);
+            animation: slop-shine 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        #slop-toggle-label input { accent-color: #7125e9; flex-shrink: 0; }
+        #slop-toggle-label:focus-within { outline: 3px solid white; outline-offset: 3px; }
+        @media (max-width: 620px) {
+            #slop-toggle-label { top: 59px; right: 16px; font-size: .76em; padding: 7px 10px; }
+        }
+        .slop-only[hidden] { display: none !important; }
+        @keyframes slop-rainbow { to { background-position: 150% 0; } }
+        @keyframes slop-shine { 45%, 100% { transform: translateX(110%); } }
+        @keyframes slop-drift { to { transform: translate(7%, -12%) scale(1.12); } }
+        @keyframes slop-marquee { to { transform: translateX(-50%); } }
+        @keyframes slop-pulse { 50% { box-shadow: 0 0 0 6px #a4ffbf00; } }
+        @keyframes slop-roll {
+            0%, 22% { transform: translateY(0); }
+            25%, 47% { transform: translateY(-25%); }
+            50%, 72% { transform: translateY(-50%); }
+            75%, 97% { transform: translateY(-75%); }
+        }
+        @keyframes slop-slip { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+
+        body.cs-portfolio.slop-mode {
+            --ink: #f6f0ff;
+            --muted: #b9a9d4;
+            --line: #b99aff40;
+            --rainbow: linear-gradient(100deg, #ff8dcf, #ae9cff 40%, #7be7ff 72%, #b8ff9b);
+            color: var(--ink);
+            background: radial-gradient(ellipse at 20% 0%, #391555 0, transparent 28%), radial-gradient(ellipse at 100% 18%, #103d50 0, transparent 30%), #090710;
+            font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+            font-size: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: stretch;
+            align-content: start;
+            gap: 20px;
+            padding: 0 max(18px, calc((100% - 1400px) / 2)) 30px;
+            box-sizing: border-box;
+        }
+        .slop-mode > header, .slop-mode > #tag-selector, .slop-mode > #slop-footer { grid-column: 1 / -1; min-width: 0; }
+        .slop-mode > header {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: 88px 24px 34px;
+            border: 1px solid var(--line);
+            border-top: 0;
+            border-radius: 0 0 36px 36px;
+            background: #130c2580;
+            color: var(--ink);
+        }
+        .slop-mode > header::before, .slop-mode > header::after {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            border-radius: 50%;
+            width: 55%;
+            height: 65%;
+            filter: blur(65px);
+            opacity: .6;
+            animation: slop-drift 10s ease-in-out infinite alternate;
+        }
+        .slop-mode > header::before { top: -25%; left: -12%; background: #9620ef; }
+        .slop-mode > header::after { bottom: 0; right: -12%; background: #087c9d; animation-direction: alternate-reverse; }
+        .slop-mode header > h1, .slop-mode header > h2 { display: none; }
+        .slop-mode header .back-button {
+            position: absolute;
+            background: #211633;
+            border: 1px solid var(--line);
+            border-radius: 100px;
+            font-weight: 600; line-height: 1.3;
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .slop-mode .slop-hero { position: relative; }
+        .slop-mode .slop-hero::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            inset: -30px 0 0;
+            pointer-events: none;
+            opacity: .35;
+            background-image: radial-gradient(circle, #e1c8ff 1px, transparent 1.5px), linear-gradient(30deg, transparent 48%, #a899ff35 49%, transparent 50%);
+            background-size: 36px 36px, 72px 72px;
+            mask-image: linear-gradient(#000, transparent 75%);
+        }
+        .slop-mode .slop-banner {
+            display: block;
+            padding: 10px 15px;
+            margin: 0 auto 28px;
+            background: linear-gradient(90deg, #38156b, #173c66, #38156b);
+            border: 1px solid #c19dff66;
+            border-radius: 12px;
+            font-size: 12px;
+            letter-spacing: .04em;
+            color: #f1e7ff;
+        }
+        .slop-mode .slop-pill, .slop-mode .slop-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 100px;
+            border: 1px solid #ceacff55;
+            background: #d8bbff12;
+            color: #e5d4ff;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .06em;
+        }
+        .slop-mode .slop-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #a4ffbf;
+            box-shadow: 0 0 0 4px #a4ffbf33;
+            animation: slop-pulse 2s infinite;
+        }
+        .slop-mode .slop-gradient {
+            background: var(--rainbow);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .slop-mode .slop-hero h1 {
+            font: 850 clamp(2.5rem, 6.6vw, 6.1rem)/.99 Inter, 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: -.075em;
+            width: 100%;
+            margin: 23px auto 16px;
+            overflow-wrap: anywhere;
+        }
+        .slop-mode .slop-hero h1 .slop-gradient { display: block; }
+        .slop-mode .slop-intro { color: #e2d6f5; max-width: 690px; line-height: 1.6; margin: 0 auto 22px; font-size: clamp(1rem, 2vw, 1.18rem); }
+        .slop-mode .slop-roll {
+            display: inline-block;
+            height: 1.35em;
+            overflow: hidden;
+            vertical-align: bottom;
+            color: #e3afff;
+        }
+        .slop-mode .slop-roll > span { display: block; animation: slop-roll 12s infinite; }
+        .slop-mode .slop-roll > span > span { display: block; height: 1.35em; line-height: 1.35; }
+        .slop-mode .slop-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .slop-mode .slop-sparkles { position: absolute; inset: 65px 0 auto; display: flex; justify-content: space-between; pointer-events: none; color: #ffbaf6; font-size: clamp(1rem, 4vw, 3rem); text-shadow: 0 0 20px #f0a4ff; opacity: .8; }
+        .slop-mode .slop-sparkles span:nth-child(2) { margin-top: 110px; color: #9be7ff; }
+        .slop-mode .slop-prompt, .slop-mode .slop-ide, .slop-mode .slop-price, .slop-mode .slop-faq {
+            box-sizing: border-box;
+            background: linear-gradient(145deg, #ffffff12, #ffffff06);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 16px 45px #05030d60;
+        }
+        .slop-mode .slop-prompt { max-width: 670px; margin: 24px auto; padding: 14px; text-align: left; }
+        .slop-mode .slop-prompt label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 8px 3px; }
+        .slop-mode .slop-form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .slop-mode .slop-input {
+            flex: 1 1 180px;
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            font: inherit;
+            color: var(--ink);
+            background: #0b0818;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .slop-mode .slop-cta, .slop-mode .project-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 16px;
+            border: 1px solid #e9d8ff80;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #e2a2ff, #8baaff, #91f2e0);
+            color: #1a102b;
+            font: 800 13px/1.4 Inter, 'Segoe UI', system-ui, sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 22px #9b77ff45;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .slop-mode .slop-cta:hover, .slop-mode .project-action:hover { transform: translateY(-2px); box-shadow: 0 0 25px #bda0ff80; }
+        .slop-mode .slop-output { margin: 10px 3px 0; color: #d8c9f3; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+        .slop-mode .slop-output:empty { display: none; }
+        .slop-mode .slop-temperature { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-top: 12px; color: var(--muted); font-size: 11px; }
+        .slop-mode .slop-temperature input { accent-color: #ce9dff; max-width: 120px; }
+        .slop-mode .slop-temperature output { color: #f9c0ff; font-family: monospace; }
+        .slop-mode .slop-ide { max-width: 600px; margin: 24px auto; text-align: left; overflow: hidden; background: #0b0917d9; }
+        .slop-mode .slop-ide-bar { padding: 11px 14px; font: 12px monospace; color: var(--muted); border-bottom: 1px solid var(--line); }
+        .slop-mode .slop-ide-bar b { color: #ff88bd; letter-spacing: 3px; margin-right: 10px; }
+        .slop-mode .slop-ide pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 monospace; margin: 0; padding: 16px; color: #a2f9cb; }
+        .slop-mode .slop-ide pre span { color: #ca9fff; }
+        .slop-mode .slop-trust { margin: 26px 0 10px; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+        .slop-mode .slop-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+        .slop-mode .slop-marquee-track { display: flex; width: max-content; animation: slop-marquee 24s linear infinite; }
+        .slop-mode .slop-marquee-track > div { display: flex; gap: 38px; padding-right: 38px; align-items: center; }
+        .slop-mode .slop-marquee strong { color: #ddd3f1; font-size: 20px; letter-spacing: -.05em; white-space: nowrap; }
+        .slop-mode .slop-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 28px auto 0; max-width: 760px; }
+        .slop-mode .slop-stats > div { padding: 16px 8px; border: 1px solid var(--line); border-radius: 16px; background: #c8adff0d; min-width: 0; }
+        .slop-mode .slop-stats strong { display: block; font-size: clamp(1.4rem, 4vw, 2.6rem); line-height: 1; font-weight: 900; margin-bottom: 6px; }
+        .slop-mode .slop-stats small { font-size: 11px; color: var(--muted); }
+        .slop-mode > #tag-selector {
+            text-align: center;
+            border-radius: 24px;
+            background: #201632b0;
+            border: 1px solid var(--line);
+            padding: 18px 12px;
+        }
+        .slop-mode #tag-selector h3 { margin: 6px 0 10px; font-size: clamp(1.2rem, 3vw, 2rem); }
+        .slop-mode #tag-selector button {
+            background: #110b22;
+            border: 1px solid var(--line);
+            color: #e9d9ff;
+            border-radius: 100px;
+            font-weight: 600; line-height: 1.4;
+            font-family: inherit;
+            font-size: 12px;
+            padding: 9px 13px;
+        }
+        .slop-mode #tag-selector button:hover, .slop-mode #tag-selector button.active { background: #a581f1; color: #1b0b32; font-weight: 800; box-shadow: 0 0 18px #9d7bff70; }
+        .slop-mode #slop-filter-count { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+        .slop-mode .programming-project {
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+            height: auto;
+            margin: 0;
+            overflow: hidden;
+            border-radius: 23px;
+            background: linear-gradient(125deg, #d6a7ff77, #7d80ff33 38%, #5eeed933);
+            padding: 1px;
+            box-sizing: border-box;
+            box-shadow: 0 12px 30px #0005;
+            transition: transform .25s, box-shadow .25s;
+        }
+        .slop-mode .programming-project:hover { transform: translateY(-3px); box-shadow: 0 0 30px #c39aff45; }
+        .slop-mode .programming-project:nth-of-type(5n+2) { grid-column: span 2; }
+        .slop-mode .project-thumbnail {
+            box-sizing: border-box;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            text-align: left;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 22px;
+            background: radial-gradient(ellipse at top right, #32234c, transparent 70%), #171023;
+            filter: none;
+        }
+        .slop-mode .project-thumbnail img, .slop-mode .project-thumbnail video {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: contain;
+            background: #080611;
+            border-radius: 13px;
+            margin: 0;
+            border: 1px solid #ffffff19;
+            box-sizing: border-box;
+        }
+        .slop-mode .project-info, .slop-mode .project-thumbnail:hover .project-info {
+            width: 100%;
+            margin: 0;
+            text-align: left;
+            color: var(--ink);
+            flex: 1;
+            min-width: 0;
+        }
+        .slop-mode .slop-card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+        .slop-mode .slop-card-meta .slop-badge { font-size: 9px; padding: 5px 8px; }
+        .slop-mode .slop-original { font-size: 11px; color: #b5a2d4; margin: 0 0 5px; }
+        .slop-mode .project-name, .slop-mode .project-thumbnail:hover .project-name { font-size: clamp(1.15rem, 2vw, 1.65rem); line-height: 1.15; letter-spacing: -.045em; text-shadow: none; overflow-wrap: anywhere; }
+        .slop-mode .project-description, .slop-mode .project-thumbnail:hover .project-description { color: #cec0e3; font-size: 14px; line-height: 1.55; margin-top: 9px; text-shadow: none; overflow-wrap: anywhere; }
+        .slop-mode .project-action { align-self: stretch; margin: 0; }
+        .slop-mode #slop-footer { text-align: center; padding: 32px 0 0; overflow: hidden; }
+        .slop-mode #slop-footer h2 { font-size: clamp(1.8rem, 4vw, 3.4rem); letter-spacing: -.06em; line-height: 1.05; margin: 12px 0; }
+        .slop-mode .slop-slippy { font-size: clamp(1.4rem, 5vw, 4.2rem); line-height: 1.2; font-weight: 900; letter-spacing: -.055em; padding: 15px 0 30px; }
+        @supports (animation-timeline: view()) {
+            .slop-mode .slop-slippy { animation: slop-slip linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+        }
+        .slop-mode .slop-compare, .slop-mode .slop-prices { display: grid; gap: 14px; margin: 22px 0; }
+        .slop-mode .slop-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .slop-mode .slop-prices { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+        .slop-mode .slop-price, .slop-mode .slop-faq { text-align: left; padding: 21px; min-width: 0; }
+        .slop-mode .slop-price h3 { margin: 10px 0; font-size: 1.3rem; }
+        .slop-mode .slop-price p { color: var(--muted); line-height: 1.55; font-size: 14px; }
+        .slop-mode .slop-price .slop-amount { color: var(--ink); font-size: 1.8rem; font-weight: 850; overflow-wrap: anywhere; }
+        .slop-mode .slop-price.featured { border-color: #c69fff; box-shadow: 0 0 35px #a574ff4d, inset 0 0 25px #a574ff17; background: linear-gradient(155deg, #382050, #171122); }
+        .slop-mode .slop-price .slop-cta { width: 100%; box-sizing: border-box; }
+        .slop-mode .slop-faq { margin: 18px auto; max-width: 800px; color: #d4c8e9; }
+        .slop-mode .slop-faq summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+        .slop-mode .slop-faq p { line-height: 1.6; }
+        .slop-mode .slop-bigback { font-size: clamp(2.7rem, 13vw, 12rem); font-weight: 950; letter-spacing: -.09em; line-height: .95; margin: 40px 0 14px; }
+        .slop-mode .slop-disclaimer { font-size: 11px; color: var(--muted); padding: 0 0 35px; }
+        .slop-mode .slop-chat { position: fixed; right: 16px; bottom: 16px; z-index: 900; text-align: right; max-width: calc(100vw - 32px); }
+        .slop-mode .slop-chat summary { list-style: none; display: inline-flex; }
+        .slop-mode .slop-chat summary::-webkit-details-marker { display: none; }
+        .slop-mode .slop-chat-box { text-align: left; width: min(330px, calc(100vw - 32px)); box-sizing: border-box; border: 1px solid #bb97ff88; border-radius: 20px; background: #1c122d; padding: 16px; margin-bottom: 10px; box-shadow: 0 12px 48px #000b; }
+        .slop-mode .slop-chat-box p { font-size: 13px; line-height: 1.5; }
+        .slop-mode .slop-bubble { background: #372451; padding: 10px 12px; border-radius: 12px 12px 12px 3px; color: #eadbff; }
+        .slop-mode .slop-chat[open] { display: flex; flex-direction: column-reverse; align-items: end; }
+        .slop-mode :is(button, a, input, summary):focus-visible { outline: 2px solid #b7ffda; outline-offset: 3px; }
+        @media (max-width: 1050px) {
+            body.cs-portfolio.slop-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 700px) {
+            body.cs-portfolio.slop-mode { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; gap: 14px; }
+            .slop-mode > header { padding: 100px 13px 24px; border-radius: 0 0 24px 24px; }
+            .slop-mode .programming-project:nth-of-type(5n+2) { grid-column: auto; }
+            .slop-mode .slop-compare, .slop-mode .slop-prices { grid-template-columns: minmax(0, 1fr); }
+            .slop-mode .slop-sparkles { opacity: .45; }
+            .slop-mode .slop-chat { right: 10px; bottom: 10px; }
+        }
+        @media (max-width: 620px) {
+            .slop-mode > header { padding-top: 110px; }
+            .slop-mode header .back-button { top: 12px; left: 12px; }
+            .slop-mode #slop-toggle-label { top: 53px; right: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #slop-toggle-label, #slop-toggle-label::after, .slop-mode *, .slop-mode *::before, .slop-mode *::after { animation: none !important; transition: none !important; }
+            .slop-mode .slop-marquee-track { transform: none; }
+        }
+    </style>
 </head>
 
 <body class="cs-portfolio">
     <header>
         <a href="portfolio.html" class="back-button">← Return to Portfolio List</a>
+        <label class="start-level-toggle" id="slop-toggle-label" for="slop-toggle">
+            <input type="checkbox" id="slop-toggle" autocomplete="off">
+            <span>✦ Toggle Slop Mode ✦</span>
+        </label>
         <h1>My Computer Science Portfolio</h1>
         <h2>I have a CS Master's Degree from Sorbonne University specializing in AI, most of my experience in CS is in Machine Learning and Computer Vision</h2>
+
+        <div class="slop-only slop-hero" hidden>
+            <div class="slop-banner">✧ ANNOUNCING EGE 2.0 · $0 raised at a $0 valuation · Now with 400% more interface</div>
+            <div class="slop-sparkles" aria-hidden="true"><span>✧ ✦</span><span>✦</span><span>✧</span></div>
+            <div class="slop-pill"><i class="slop-dot"></i> AGI-ADJACENT · GENERALLY AVAILABLE-ISH</div>
+            <h1>Intelligence,<span class="slop-gradient">but make it scalable.</span></h1>
+            <p class="slop-intro">I'm Ege, an AI-native human with a Sorbonne CS Master's degree. I don't just write code. I unlock <span class="slop-roll" aria-hidden="true"><span><span>synergy.</span><span>paradigms.</span><span>shareholder value.</span><span>more gradients.</span></span></span><span class="slop-sr">the next generation of things.</span> From pixels to agents, every problem is an opportunity to put a sparkle next to a noun.</p>
+            <form class="slop-prompt" id="slop-prompt">
+                <label for="slop-query">✦ Ask Ege Intelligence™ anything (local nonsense generator)</label>
+                <div class="slop-form-row">
+                    <input class="slop-input" id="slop-query" placeholder="What if my workflow had a workflow?" maxlength="160" required>
+                    <button class="slop-cta" type="submit">Manifest ✦</button>
+                </div>
+                <div class="slop-temperature"><label for="slop-temp">Vibe temperature</label><input id="slop-temp" type="range" min="0" max="11" value="11"><output id="slop-temp-value" for="slop-temp">11 / 10 · unhinged</output></div>
+                <p class="slop-output" id="slop-answer" role="status"></p>
+            </form>
+            <div class="slop-ide">
+                <div class="slop-ide-bar"><b>● ● ●</b> terminal · founder_mode.py</div>
+                <pre><span>from</span> future <span>import</span> disruption
+<span>while</span> runway > 0:
+    ship(gradient=True, actual_product=False)
+    valuation *= 2
+<span># TODO: define problem</span>
+✓ Successfully compiled: the future.</pre>
+            </div>
+            <div class="slop-trust">Technologies in my orbit · not sponsors, unfortunately</div>
+            <div class="slop-marquee"><div class="slop-marquee-track">
+                <div><strong>◈ PyTorch</strong><strong>◉ Python</strong><strong>⬡ Docker</strong><strong>✳ Hugging Face</strong><strong>◫ GitHub</strong><strong>✦ NumPy</strong><strong>⌘ JavaScript</strong></div>
+                <div aria-hidden="true"><strong>◈ PyTorch</strong><strong>◉ Python</strong><strong>⬡ Docker</strong><strong>✳ Hugging Face</strong><strong>◫ GitHub</strong><strong>✦ NumPy</strong><strong>⌘ JavaScript</strong></div>
+            </div></div>
+            <div class="slop-stats">
+                <div><strong class="slop-gradient" id="slop-project-total">0</strong><small>Verticals disrupted (projects)</small></div>
+                <div><strong class="slop-gradient">0</strong><small>Enterprise customers lost</small></div>
+                <div><strong class="slop-gradient">∞</strong><small>Addressable buzzwords</small></div>
+            </div>
+        </div>
     </header>
 
     <div id="tag-selector">
@@ -26,6 +413,7 @@
         <button data-tag="SIMULATIONS" onclick="filterProjects('SIMULATIONS')">Simulations</button>
         <button data-tag="GAME" onclick="filterProjects('GAME')">Game Design</button>
         <button data-tag="WEB" onclick="filterProjects('WEB')">Web Development</button>
+        <p id="slop-filter-count" class="slop-only" hidden></p>
     </div>
 
     <div class="programming-project" data-tags="AI IMAGE WEB">
@@ -302,6 +690,180 @@
             <a class="project-action" href="https://github.com/EgeEken/Minesweeper" target="_blank" rel="noopener">Open Repo</a>
         </div>
     </div>
+
+    <footer class="slop-only" id="slop-footer" hidden>
+        <div class="slop-slippy slop-gradient">AGENTIC. SYNERGISTIC. UNNECESSARY.</div>
+        <div class="slop-pill">THE BEFORE / AFTER · scientifically unreviewed</div>
+        <div class="slop-compare">
+            <div class="slop-price"><span class="slop-badge">BEFORE</span><h3>Software engineering</h3><p>Write code. Solve a problem. Document it.</p><p>😔 Zero aurora gradients. Investor confusion.</p></div>
+            <div class="slop-price featured"><span class="slop-badge">AFTER ✦</span><h3 class="slop-gradient">Agentic execution fabric</h3><p>Orchestrate computational value across human-centric intelligence surfaces.</p><p>✦ Same code, dramatically higher font weight.</p></div>
+        </div>
+        <div class="slop-pill"><i class="slop-dot"></i> PRICING THAT SCALES WITH YOUR GULLIBILITY</div>
+        <h2>Choose your <span class="slop-gradient">paradigm.</span></h2>
+        <div class="slop-prices">
+            <div class="slop-price"><span class="slop-badge">EXPLORER</span><h3>Free</h3><div class="slop-amount">$0<span> / mo</span></div><p>✓ Read the portfolio<br>✓ View the code<br>✗ No synthetic urgency</p><button class="slop-cta slop-plan" type="button" data-plan="You have successfully acquired the free experience you already had.">Start for free →</button></div>
+            <div class="slop-price featured"><span class="slop-badge">✦ MOST POPULAR (n = 0)</span><h3>Founder Pro Max</h3><div class="slop-amount">$0.00<span> / mo</span></div><p>✓ Everything in Free<br>✓ Unlimited synergies<br>✓ Priority access to the same HTML</p><button class="slop-cta slop-plan" type="button" data-plan="Congratulations. Your nonexistent subscription has been upgraded to premium nonexistent.">Unlock intelligence ✦</button></div>
+            <div class="slop-price"><span class="slop-badge">ENTERPRISE</span><h3>Talk to sales</h3><div class="slop-amount">Custom</div><p>✓ White-glove vibes<br>✓ Infinite onboarding calls<br>✓ A PDF with the word strategy</p><button class="slop-cta slop-plan" type="button" data-plan="Our entire sales team is currently writing CSS. Please enjoy the portfolio.">Book a synergy call →</button></div>
+        </div>
+        <p id="slop-plan-output" class="slop-output" role="status"></p>
+        <form id="slop-waitlist" class="slop-prompt">
+            <label for="slop-waitlist-input">Join the waitlist for the waitlist. No email required; nothing is sent.</label>
+            <div class="slop-form-row"><input class="slop-input" id="slop-waitlist-input" placeholder="Your favorite corporate buzzword" maxlength="60" required><button class="slop-cta">Get early access ↗</button></div>
+            <p class="slop-output" id="slop-waitlist-output" role="status"></p>
+        </form>
+        <details class="slop-faq"><summary>Is this actually a frontier AI company?</summary><p>No. It's a computer science portfolio with a checkbox. The projects and their links are real; the valuation, plans and chatbot are satire.</p></details>
+        <details class="slop-faq"><summary>Where is your moat?</summary><p>Between the header and the first row of cards. It's made of linear gradients.</p></details>
+        <div class="slop-bigback slop-gradient">EGE.AI<span aria-hidden="true">✦</span></div>
+        <p class="slop-disclaimer">Not a company. Not a product. Not financial advice. Inspired by <a href="https://performative-ui.cncl.co/" style="color:inherit" target="_blank" rel="noopener">Performative UI</a>. No data is collected by the parody forms.</p>
+    </footer>
+    <details class="slop-only slop-chat" id="slop-chat" hidden>
+        <summary class="slop-cta">✦ Chat with EgeGPT</summary>
+        <div class="slop-chat-box">
+            <div class="slop-pill"><i class="slop-dot"></i> EGEGPT · ONLINE-LOOKING</div>
+            <p class="slop-bubble">Hello! I am a deterministic if-statement pretending to be a large language model. How can I increase your ARR today?</p>
+            <form id="slop-chat-form"><div class="slop-form-row"><input class="slop-input" aria-label="Message to parody chatbot" placeholder="Ask for a paradigm shift" maxlength="160" required><button class="slop-cta" type="submit">↗ Send</button></div></form>
+            <p class="slop-output slop-bubble" id="slop-chat-answer" role="status"></p>
+        </div>
+    </details>
+
+    <script>
+    (() => {
+        const toggle = document.getElementById('slop-toggle');
+        const body = document.body;
+        const copy = {
+            "Probabilistic Brush Compression": ["BrushGPT™ · Pixels, Reimagined", "What if compression wasn't about bytes, but about intent? Our probabilistic brush engine turns image representation into an art form. Experience the Hugging Face deployment before the market catches up."],
+            "Active Perception with VLM": ["PerceptionOS · Embodied Intelligence", "Giving robots the audacity to look around. Multimodal models meet active perception at ISIR, because staring at a fixed camera feed is so pre-agentic."],
+            "Ege's Archive Indexation App": ["Archive Intelligence Cloud (without the cloud)", "Your camera roll is an untapped data lake. Browse, select and manage photographic archives through one vertically integrated media orchestration experience."],
+            "PersonaSFT": ["You-as-a-Service · PersonaSFT", "Why be yourself manually? Transform Discord and WhatsApp exports into a fine-tuned conversational digital twin. Finally, you can scale being annoying."],
+            "TaMtD: Compressed-Domain Visual Understanding Across Codecs": ["TaMtD · Unlocking Latent Pixel Alpha", "A research initiative benchmarking the accuracy and preprocessing trade-offs of intermediate codec representations. Decoding everything is a legacy mindset."],
+            "SifuTAS": ["SifuTAS · Combat Automation Suite", "Frame-perfect kung fu, now with a tool-assisted execution layer. A mod for Sifu that turns the human-in-the-loop into a rounding error."],
+            "Image Generator": ["Avian Diffusion™ (Actually a GAN)", "From sketches to photorealistic bird ambitions. Locally trained adversarial models, containerized MLOps and enough framework names to qualify for Series A."],
+            "AI Chatbot": ["EgeGPT-124M · The Smallest Frontier", "A GPT-2-inspired language model built and trained from scratch on local hardware. Sovereign intelligence, artisanal parameters, zero trillion-dollar capex."],
+            "Lunar Lander AI": ["Moonshot-as-a-Service", "Autonomous lunar landing in Gymnasium via EA, DDPG and TD3. Three approaches, one moon, and absolutely no physical aerospace infrastructure."],
+            "Multi Agent Coordination": ["SwarmOS · Agentic Agent Orchestration", "A JADE/DEDALE coordination layer for agents sharing an environment. We asked software to talk to other software. It was enterprise collaboration all along."],
+            "AI Image Upscaler": ["PixelMaxx 2.0 · Resolution Abundance", "Harness transformer-powered upscaling through a Flask interface. Make small images bigger, then call the extra pixels shareholder value."],
+            "Multimodal Chatbot Voice Interface": ["OmniVoice · Voice-First Everything", "A Gradio interface for speaking with local vision-language models. The keyboard was a legacy constraint on human-computer synergy."],
+            "Detect Object": ["Focus Intelligence · Zero-Parameter AI", "Detects and crops the object in an image using custom algorithms. No AI. No external libraries. We call that proprietary inference-free intelligence."],
+            "Simplify Color": ["ChromaOps · Color Governance", "A custom image quantization algorithm evaluated against the industry standard with an actual survey. We asked humans what they thought. Radical."],
+            "Movement Tracker": ["MotionSignal · Red Dot Intelligence", "Extract actionable movement insights from video with an algorithm that puts a red dot on the most active object. Neural networks were not consulted."],
+            "Submerge": ["FloodScale · Liquid Digital Twin", "Topographic data and satellite imagery converge into a terrain inundation simulator. Delivering water-as-a-visualization since before it was a market vertical."],
+            "AI Number Reader": ["DigitGPT · 256-Pixel Foundation Model", "Train an AI to recognize numbers from a 16×16 monochrome image. Finally, a foundation model with an appropriately small foundation."],
+            "AI Robot Simulation": ["PaintWars · Autonomous Pigment Warfare", "An AI solution to a robotics simulation from the AI and Games course. Reinventing the intersection of autonomy and paint-based strategic dominance."],
+            "Human Benchmark": ["HumanEval™ · The Human Edition", "The Human Benchmark games, rebuilt with PyGame. Quantify the organic inference engine between your ears, no cloud subscription required."],
+            "Smaller Fish": ["FinTech · Smaller Fish", "A PyGame Community Summer 2023 Game Jam submission. Finally, a fintech product with actual fins. No financial transactions are involved."],
+            "Simplify": ["Less™ · Contrast Intelligence", "A high-contrast point extraction pipeline for still images. We believe the future of visual data is aggressively removing most of it."],
+            "Simplify Video": ["Less Motion™ · Temporal Minimalism", "Bring our high-contrast simplification paradigm to video. Everything you loved about removing information, now at multiple frames per second."],
+            "Snake": ["SnakeOps · Autonomous Growth Loop", "A PyGame reimplementation of Snake. Eat, grow, hit a wall. A fully playable visualization of the venture capital lifecycle."],
+            "Flies and Flowers": ["PollinAI · Ecosystem Simulation (No AI)", "A Java simulation of flies and flowers on flat terrain. Nature was already a multi-agent platform; we just gave it a repository."],
+            "Minesweeper": ["MineGPT · Trust & Safety Infrastructure", "The classic Minesweeper rebuilt in PyGame. Identify high-risk cells through probabilistic vibes and occasionally terminate your entire operation."]
+        };
+        const badges = ["✦ FRONTIER-ISH", "◈ AGENTIC", "◎ PRODUCTION-ADJACENT", "✧ VIBE-OPTIMIZED", "⬡ ZERO TRUST (IN THE COPY)"];
+        const cards = [...document.querySelectorAll('.programming-project')].map((card, index) => {
+            const title = card.querySelector('.project-name');
+            const description = card.querySelector('.project-description');
+            const action = card.querySelector('.project-action');
+            const original = [title.textContent, description.textContent, action.textContent];
+            const meta = document.createElement('div');
+            meta.className = 'slop-only slop-card-meta';
+            meta.hidden = true;
+            [badges[index % badges.length], ...card.dataset.tags.split(' ')].forEach(text => {
+                const badge = document.createElement('span');
+                badge.className = 'slop-badge';
+                badge.textContent = text;
+                meta.append(badge);
+            });
+            const originalTitle = document.createElement('div');
+            originalTitle.className = 'slop-only slop-original';
+            originalTitle.hidden = true;
+            originalTitle.textContent = original[0];
+            title.before(meta, originalTitle);
+            return {card, title, description, action, original, parody: copy[original[0]]};
+        });
+        const selector = document.getElementById('tag-selector');
+        const filterTitle = selector.querySelector('h3');
+        const originalFilterTitle = filterTitle.textContent;
+        const filterLabels = {ALL: 'All verticals', AI: '✦ Intelligence', DATA: 'Data flywheel', IMAGE: 'Pixel alpha', SIMULATIONS: 'Digital twins', GAME: 'Engagement loops', WEB: 'Web-scale'};
+        const buttons = [...selector.querySelectorAll('button')].map(button => [button, button.textContent]);
+        const count = document.getElementById('slop-filter-count');
+        const total = document.getElementById('slop-project-total');
+        const chat = document.getElementById('slop-chat');
+        let frame = 0;
+        const updateCount = () => {
+            count.textContent = cards.filter(({card}) => card.style.display !== 'none').length + ' paradigm shifts available · no procurement required';
+        };
+        selector.addEventListener('click', updateCount);
+        const setMode = enabled => {
+            body.classList.toggle('slop-mode', enabled);
+            document.querySelectorAll('.slop-only').forEach(el => { el.hidden = !enabled; });
+            cards.forEach(({title, description, action, original, parody}) => {
+                title.textContent = enabled && parody ? parody[0] : original[0];
+                description.textContent = enabled && parody ? parody[1] : original[1];
+                action.textContent = enabled ? ({
+                    'Open Demo': 'Experience the intelligence ↗',
+                    'Read Report': 'Unlock the whitepaper ↗',
+                    'Download Mod': 'Deploy the solution ↗',
+                    'Open Repo': 'Explore the vertical ↗'
+                }[original[2]] || original[2]) : original[2];
+            });
+            filterTitle.textContent = enabled ? 'Explore the ecosystem ✦' : originalFilterTitle;
+            buttons.forEach(([button, original]) => { button.textContent = enabled ? filterLabels[button.dataset.tag] : original; });
+            updateCount();
+            cancelAnimationFrame(frame);
+            if (!enabled) {
+                chat.open = false;
+                return;
+            }
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                total.textContent = cards.length;
+                return;
+            }
+            const start = performance.now();
+            const animate = now => {
+                const progress = Math.min((now - start) / 900, 1);
+                total.textContent = Math.round(cards.length * (1 - (1 - progress) ** 3));
+                if (progress < 1) frame = requestAnimationFrame(animate);
+            };
+            frame = requestAnimationFrame(animate);
+        };
+        toggle.checked = false;
+        toggle.addEventListener('change', () => setMode(toggle.checked));
+        window.addEventListener('pageshow', () => setMode(toggle.checked));
+
+        const temperature = document.getElementById('slop-temp');
+        temperature.addEventListener('input', () => {
+            document.getElementById('slop-temp-value').textContent = temperature.value + ' / 10' + (temperature.value === '11' ? ' · unhinged' : ' · calibrated vibes');
+        });
+        const answers = [
+            'You need a vertically integrated paradigm, a gradient, and a waitlist. The product can follow.',
+            'We have identified an opportunity to orchestrate the orchestration layer. Add three badges and call it agentic.',
+            'Our proprietary solution is to write the code, except we call it an autonomous execution fabric.',
+            'This problem is fundamentally a go-to-market issue. Have you tried making the headline larger?'
+        ];
+        let answerIndex = 0;
+        [['slop-prompt', 'slop-answer'], ['slop-chat-form', 'slop-chat-answer']].forEach(([formId, outputId]) => {
+            const form = document.getElementById(formId);
+            const output = document.getElementById(outputId);
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                const input = form.querySelector('input:not([type="range"])');
+                const prompt = input.value.trim();
+                if (!prompt) return;
+                const answer = answers[answerIndex++ % answers.length];
+                output.textContent = '✦ Re: “' + prompt + '” — ' + answer;
+            });
+        });
+        document.querySelectorAll('.slop-plan').forEach(button => button.addEventListener('click', () => {
+            document.getElementById('slop-plan-output').textContent = button.dataset.plan;
+        }));
+        document.getElementById('slop-waitlist').addEventListener('submit', event => {
+            event.preventDefault();
+            const input = document.getElementById('slop-waitlist-input');
+            if (!input.value.trim()) return;
+            document.getElementById('slop-waitlist-output').textContent = '✦ You are #1 on the imaginary waitlist for ' + input.value.trim() + '-as-a-Service. Nothing was submitted.';
+            input.value = '';
+        });
+    })();
+    </script>
 </body>
 
 </html>
