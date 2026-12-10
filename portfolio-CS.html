@@ -965,7 +965,7 @@
         });
         marquee.addEventListener('pointerout', event => {
             const brand = event.target.closest('.slop-brand');
-            if (brand === activeBrand && !brand.contains(event.relatedTarget) && !brand.matches(':focus-visible')) hideBrand();
+            if (brand && brand === activeBrand && !brand.contains(event.relatedTarget) && !brand.matches(':focus-visible')) hideBrand();
         });
         marquee.addEventListener('focusin', event => {
             const brand = event.target.closest('.slop-brand');
@@ -997,7 +997,7 @@
         const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         const ctx = starCanvas.getContext('2d');
         const stars = [];
-        const cursor = {x: 0, y: 0, active: false, lastMove: 0};
+        const cursor = {x: 0, y: 0, active: false};
         const starColors = ['#dcb6ff', '#ffe6ad', '#9be7ff', '#f9b9e8', '#ffffff', '#b6ffd9'];
         let starFrame = 0;
         let starWidth = 0;
@@ -1041,7 +1041,7 @@
             const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .04) : 1 / 60;
             lastFrame = now;
             ctx.clearRect(0, 0, starWidth, starHeight);
-            if (cursor.active && now - cursor.lastMove > 12000) cursor.active = false;
+
             for (const star of stars) {
                 star.angle += star.spin * dt;
                 star.drift += star.driftRate * dt;
@@ -1117,7 +1117,7 @@
             cursor.x = event.clientX;
             cursor.y = event.clientY;
             cursor.active = true;
-            cursor.lastMove = performance.now();
+
         }, {passive: true});
         document.documentElement.addEventListener('pointerleave', () => { cursor.active = false; });
         window.addEventListener('blur', () => { cursor.active = false; });
@@ -1127,7 +1127,7 @@
             cursor.x = event.clientX;
             cursor.y = event.clientY;
             cursor.active = event.pointerType !== 'touch';
-            cursor.lastMove = now;
+
             nextGather = now + 1300;
             burst = {x: cursor.x, y: cursor.y, time: now};
             stars.forEach(star => {
