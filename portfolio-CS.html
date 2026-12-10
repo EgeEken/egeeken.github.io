@@ -38,7 +38,7 @@
         .slop-only[hidden] { display: none !important; }
         @keyframes slop-rainbow { to { background-position: 150% 0; } }
         @keyframes slop-shine { 45%, 100% { transform: translateX(110%); } }
-        @keyframes slop-drift { to { transform: translate(7%, -12%) scale(1.12); } }
+        @keyframes slop-drift { 0% { transform: translate(-6%, 3%) scale(.94); } 50% { transform: translate(12%, -8%) scale(1.08); } 100% { transform: translate(3%, 14%) scale(1.15); } }
         @keyframes slop-marquee { to { transform: translateX(-50%); } }
         @keyframes slop-pulse { 50% { box-shadow: 0 0 0 6px #a4ffbf00; } }
 
@@ -48,7 +48,8 @@
             --line: #b99aff40;
             --rainbow: linear-gradient(100deg, #ff8dcf, #ae9cff 40%, #7be7ff 72%, #b8ff9b);
             color: var(--ink);
-            background: radial-gradient(ellipse at 20% 0%, #391555 0, transparent 28%), radial-gradient(ellipse at 100% 18%, #103d50 0, transparent 30%), #090710;
+            background: #090710;
+            isolation: isolate;
             font-family: Inter, 'Segoe UI', system-ui, sans-serif;
             font-size: 16px;
             display: grid;
@@ -81,7 +82,7 @@
             height: 65%;
             filter: blur(65px);
             opacity: .6;
-            animation: slop-drift 10s ease-in-out infinite alternate;
+            animation: slop-drift 18s ease-in-out infinite alternate;
         }
         .slop-mode > header::before { top: -25%; left: -12%; background: #9620ef; }
         .slop-mode > header::after { bottom: 0; right: -12%; background: #087c9d; animation-direction: alternate-reverse; }
@@ -137,7 +138,7 @@
             color: transparent;
         }
         .slop-mode .slop-hero h1 {
-            font: 850 clamp(2.5rem, 6.6vw, 6.1rem)/.99 Inter, 'Segoe UI', system-ui, sans-serif;
+            font: 850 clamp(2.15rem, 5.3vw, 5.4rem)/1.02 Inter, 'Segoe UI', system-ui, sans-serif;
             letter-spacing: -.075em;
             width: 100%;
             margin: 23px auto 16px;
@@ -184,7 +185,7 @@
         .slop-mode .slop-cta:hover, .slop-mode .project-action:hover { transform: translateY(-2px); box-shadow: 0 0 25px #bda0ff80; }
         .slop-mode .slop-ide-bar { padding: 11px 14px; font: 12px monospace; color: var(--muted); border-bottom: 1px solid var(--line); }
         .slop-mode .slop-ide-bar b { color: #ff88bd; letter-spacing: 3px; margin-right: 10px; }
-        .slop-mode .slop-trust { margin: 26px 0 10px; color: var(--muted); font-size: clamp(15px, 2vw, 19px); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+        .slop-mode .slop-trust { margin: 26px 0 10px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
         .slop-mode .slop-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
         .slop-mode .slop-marquee-track { display: flex; width: max-content; animation: slop-marquee 69s linear infinite; }
         .slop-mode .slop-marquee-track > div { display: flex; gap: 14px; padding-right: 14px; align-items: center; }
@@ -485,6 +486,48 @@
         @media (prefers-reduced-motion: reduce) {
             .slop-mode #slop-stars { display: none !important; }
         }
+
+        body.cs-portfolio.slop-mode::before, body.cs-portfolio.slop-mode::after {
+            content: '';
+            position: fixed;
+            z-index: -1;
+            width: min(85vw, 1050px);
+            height: min(80vh, 850px);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: .8;
+            animation: slop-aurora 24s ease-in-out infinite alternate;
+        }
+        body.cs-portfolio.slop-mode::before {
+            top: -25vh;
+            left: -24vw;
+            background: radial-gradient(ellipse, #6d278d99, #39155555 43%, transparent 72%);
+        }
+        body.cs-portfolio.slop-mode::after {
+            right: -25vw;
+            bottom: -28vh;
+            background: radial-gradient(ellipse, #137b8a80, #1d285b66 44%, transparent 72%);
+            animation-duration: 31s;
+            animation-delay: -12s;
+            animation-direction: alternate-reverse;
+        }
+        @keyframes slop-aurora {
+            0% { transform: translate(-4vw, -3vh) scale(.96); }
+            35% { transform: translate(12vw, 15vh) scale(1.12); }
+            70% { transform: translate(2vw, 4vh) scale(1.05); }
+            100% { transform: translate(8vw, -8vh) scale(1.18); }
+        }
+        .slop-mode .slop-main-title { display: block; }
+        .slop-mode .programming-project { background-clip: padding-box; }
+        .slop-mode #tag-selector button { transition: background-color .25s, color .25s, box-shadow .25s, transform .2s; }
+        .slop-mode #tag-selector button:hover { transform: translateY(-2px); }
+        html.cs-portfolio-transition { overflow-x: clip; overflow-anchor: none; }
+        body.cs-portfolio.cs-transitioning .programming-project { transition: none; }
+        body.cs-portfolio.cs-transitioning .programming-project:hover { transform: none; }
+        body.cs-portfolio.cs-transitioning > header h1 { transition: none; }
+        @media (prefers-reduced-motion: reduce) {
+            body.cs-portfolio.slop-mode::before, body.cs-portfolio.slop-mode::after { animation: none !important; }
+        }
     </style>
 </head>
 
@@ -500,7 +543,7 @@
 
         <div class="slop-only slop-hero" hidden>
             <div class="slop-sparkles" aria-hidden="true"><span>✧ ✦</span><span>✦</span><span>✧</span></div>
-            <h1>CS Portfolio <span class="slop-gradient">with extra slop</span></h1>
+            <h1><span class="slop-main-title">My Computer Science Portfolio</span><span class="slop-gradient">with extra slop</span></h1>
             <div class="slop-trust">Companies I've interacted with</div>
             <div class="slop-marquee"><div class="slop-marquee-track">
                 <div id="slop-brand-row">
@@ -533,13 +576,13 @@
 
     <div id="tag-selector">
         <h3>Filter by Tag</h3>
-        <button data-tag="ALL" onclick="filterProjects('ALL')">All Projects</button>
-        <button data-tag="AI" onclick="filterProjects('AI')">AI / ML</button>
-        <button data-tag="DATA" onclick="filterProjects('DATA')">Data</button>
-        <button data-tag="IMAGE" onclick="filterProjects('IMAGE')">Image Processing</button>
-        <button data-tag="SIMULATIONS" onclick="filterProjects('SIMULATIONS')">Simulations</button>
-        <button data-tag="GAME" onclick="filterProjects('GAME')">Game Design</button>
-        <button data-tag="WEB" onclick="filterProjects('WEB')">Web Development</button>
+        <button data-tag="ALL">All Projects</button>
+        <button data-tag="AI">AI / ML</button>
+        <button data-tag="DATA">Data</button>
+        <button data-tag="IMAGE">Image Processing</button>
+        <button data-tag="SIMULATIONS">Simulations</button>
+        <button data-tag="GAME">Game Design</button>
+        <button data-tag="WEB">Web Development</button>
     </div>
 
     <div class="programming-project" data-tags="AI IMAGE WEB">
@@ -914,7 +957,7 @@
                 meta.append(badge);
             });
             title.before(meta);
-            return {description, original: description.textContent, parody: copy[title.textContent]};
+            return {card, description, original: description.textContent, parody: copy[title.textContent]};
         });
         const chat = document.getElementById('slop-chat');
         const brandRow = document.getElementById('slop-brand-row');
@@ -944,7 +987,7 @@
             tooltip.style.top = Math.max(8, top) + 'px';
         };
         const showBrand = brand => {
-            if (!toggle.checked || !brand) return;
+            if (!document.body.classList.contains('slop-mode') || !brand) return;
             hideBrand();
             activeBrand = brand;
             brand.classList.add('slop-brand-active');
@@ -1011,7 +1054,7 @@
             release: 0
         });
         const resizeStars = () => {
-            if (!ctx || !toggle.checked || motionPreference.matches) return;
+            if (!ctx || !document.body.classList.contains('slop-mode') || motionPreference.matches) return;
             const oldWidth = starWidth;
             const oldHeight = starHeight;
             starWidth = Math.max(1, innerWidth);
@@ -1029,7 +1072,7 @@
             stars.length = count;
         };
         const drawStars = now => {
-            if (!toggle.checked || motionPreference.matches || document.hidden) {
+            if (!document.body.classList.contains('slop-mode') || motionPreference.matches || document.hidden) {
                 starFrame = 0;
                 return;
             }
@@ -1102,7 +1145,7 @@
             if (ctx) ctx.clearRect(0, 0, starWidth, starHeight);
         };
         const startStars = () => {
-            if (!ctx || !toggle.checked || motionPreference.matches || document.hidden || starFrame) return;
+            if (!ctx || !document.body.classList.contains('slop-mode') || motionPreference.matches || document.hidden || starFrame) return;
             resizeStars();
             lastFrame = 0;
             starFrame = requestAnimationFrame(drawStars);
@@ -1191,9 +1234,175 @@
             if (saleInterval === null) saleInterval = setInterval(updateSale, 1000);
             startStars();
         };
+
+        const header = document.querySelector('body > header');
+        const selector = document.getElementById('tag-selector');
+        const hero = header.querySelector('.slop-hero');
+        const normalTitle = header.querySelector(':scope > h1');
+        const slopTitle = hero.querySelector('.slop-main-title');
+        const normalSubtitle = header.querySelector(':scope > h2');
+        const footer = document.getElementById('slop-footer');
+        const projectEls = cards.map(({card}) => card);
+        const shown = card => card.style.display !== 'none';
+        const inView = rect => rect.bottom > -80 && rect.top < innerHeight + 80 && rect.width > 0;
+        const easing = 'cubic-bezier(.22, 1, .36, 1)';
+        const snapshots = elements => new Map(elements.filter(shown).map(el => [el, el.getBoundingClientRect()]));
+        let wantedMode = false;
+        let wantedTag = 'ALL';
+        let currentTag = 'ALL';
+        let transitioning = false;
+
+        const play = (el, frames, options, animations) => {
+            const anim = el.animate(frames, {easing, fill: 'both', ...options});
+            animations.push(anim);
+            return anim;
+        };
+        const finish = animations => Promise.all(animations.map(anim => anim.finished.catch(() => {})));
+        const cancel = animations => animations.forEach(anim => anim.cancel());
+        const direction = (card, rect) => {
+            const center = rect.left + rect.width / 2;
+            if (Math.abs(center - innerWidth / 2) > 60) return center < innerWidth / 2 ? -1 : 1;
+            return projectEls.indexOf(card) % 2 ? 1 : -1;
+        };
+        const outside = (rect, side) => side < 0 ? -rect.right - 32 : innerWidth - rect.left + 32;
+        const slideOut = (card, rect, index, animations) => {
+            const side = direction(card, rect);
+            play(card, [
+                {transform: 'translateX(0) scale(1)', opacity: 1},
+                {transform: 'translateX(' + outside(rect, side) + 'px) scale(.9) rotate(' + side * 4 + 'deg)', opacity: 0}
+            ], {duration: 350, delay: Math.min(index * 28, 140), easing: 'cubic-bezier(.5, 0, .8, .45)'}, animations);
+        };
+        const slideIn = (card, rect, index, animations, rewrite) => {
+            const side = -direction(card, rect);
+            const delay = Math.min(index * 35, 175);
+            play(card, [
+                {transform: 'translateX(' + outside(rect, side) + 'px) scale(.9) rotate(' + side * 4 + 'deg)', opacity: 0, borderRadius: '40px'},
+                {transform: 'translateX(' + side * -7 + 'px) scale(1.015)', opacity: 1, offset: .78},
+                {transform: 'translateX(0) scale(1)', opacity: 1, borderRadius: getComputedStyle(card).borderRadius}
+            ], {duration: 570, delay}, animations);
+            if (rewrite) {
+                play(card.querySelector('.project-description'), [
+                    {clipPath: 'inset(0 100% 0 0)', opacity: .2, transform: 'translateY(7px)'},
+                    {clipPath: 'inset(0 0 0 0)', opacity: 1, transform: 'translateY(0)'}
+                ], {duration: 440, delay: delay + 130}, animations);
+            }
+        };
+        const moveBox = (el, before, after, animations, duration = 500) => {
+            const dx = before.left - after.left;
+            const dy = before.top - after.top;
+            const sx = before.width / Math.max(after.width, 1);
+            const sy = before.height / Math.max(after.height, 1);
+            if (Math.abs(dx) + Math.abs(dy) < 1 && Math.abs(sx - 1) + Math.abs(sy - 1) < .02) return;
+            play(el, [
+                {transformOrigin: 'top left', transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')'},
+                {transformOrigin: 'top left', transform: 'none'}
+            ], {duration}, animations);
+        };
+        const matching = (card, tag) => tag === 'ALL' || card.dataset.tags.split(' ').includes(tag);
+
+        const applySelection = (mode, tag) => {
+            if (document.body.classList.contains('slop-mode') !== mode) setMode(mode);
+            if (currentTag !== tag) {
+                filterProjects(tag);
+                currentTag = tag;
+            }
+        };
+
+        const animateSelection = async (mode, tag) => {
+            const modeChanged = document.body.classList.contains('slop-mode') !== mode;
+            if (motionPreference.matches || document.hidden || !header.animate) {
+                applySelection(mode, tag);
+                return;
+            }
+            const exits = [];
+            const entries = [];
+            const before = snapshots(projectEls);
+            const leaving = projectEls.filter(card => before.has(card) && (modeChanged || !matching(card, tag)) && inView(before.get(card)));
+            const oldTitle = mode ? normalTitle : slopTitle;
+            const oldSubtitle = mode ? normalSubtitle : hero.querySelector('.slop-gradient');
+            const titleRect = modeChanged ? oldTitle.getBoundingClientRect() : null;
+            const titleSize = modeChanged ? parseFloat(getComputedStyle(oldTitle).fontSize) : 1;
+            const headerRect = header.getBoundingClientRect();
+            const headerRadius = getComputedStyle(header).borderRadius;
+            try {
+                document.documentElement.classList.add('cs-portfolio-transition');
+                document.body.classList.add('cs-transitioning');
+                leaving.forEach((card, i) => slideOut(card, before.get(card), i, exits));
+                if (modeChanged) {
+                    const extras = mode ? [oldSubtitle] : [oldSubtitle, hero.querySelector('.slop-trust'), marquee, footer, chat];
+                    extras.filter(el => el && inView(el.getBoundingClientRect())).forEach(el => {
+                        play(el, [{opacity: 1, translate: '0 0'}, {opacity: 0, translate: '0 -14px'}], {duration: 230}, exits);
+                    });
+                }
+                await finish(exits);
+                // Keep the outgoing cards hidden until the new layout has been applied.
+                applySelection(mode, tag);
+                cancel(exits);
+                const after = snapshots(projectEls);
+                if (modeChanged) {
+                    const newTitle = mode ? slopTitle : normalTitle;
+                    const rect = newTitle.getBoundingClientRect();
+                    const fontRatio = titleSize / Math.max(1, parseFloat(getComputedStyle(newTitle).fontSize));
+                    play(newTitle, [
+                        {transformOrigin: 'center center', transform: 'translate(' + (titleRect.left + titleRect.width / 2 - rect.left - rect.width / 2) + 'px,' + (titleRect.top + titleRect.height / 2 - rect.top - rect.height / 2) + 'px) scale(' + fontRatio + ')'},
+                        {transformOrigin: 'center center', transform: 'none'}
+                    ], {duration: 650}, entries);
+                    const newHeader = header.getBoundingClientRect();
+                    play(header, [
+                        {height: headerRect.height + 'px', borderRadius: headerRadius},
+                        {height: newHeader.height + 'px', borderRadius: getComputedStyle(header).borderRadius}
+                    ], {duration: 620}, entries);
+                    const extras = mode ? [hero.querySelector('.slop-gradient'), hero.querySelector('.slop-trust'), marquee, footer, chat] : [normalSubtitle];
+                    extras.filter(el => el && inView(el.getBoundingClientRect())).forEach((el, i) => {
+                        play(el, [{opacity: 0, translate: '0 18px'}, {opacity: 1, translate: '0 0'}], {duration: 460, delay: 80 + i * 55}, entries);
+                    });
+                    play(selector, [{opacity: .45, transform: 'scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 520}, entries);
+                }
+                let index = 0;
+                for (const [card, rect] of after) {
+                    if (!inView(rect)) continue;
+                    if (modeChanged || !before.has(card)) slideIn(card, rect, index++, entries, modeChanged);
+                    else moveBox(card, before.get(card), rect, entries);
+                }
+                await finish(entries);
+            } finally {
+                cancel(exits);
+                cancel(entries);
+                document.documentElement.classList.remove('cs-portfolio-transition');
+                document.body.classList.remove('cs-transitioning');
+            }
+        };
+        const drainTransitions = async () => {
+            if (transitioning) return;
+            transitioning = true;
+            try {
+                while (wantedMode !== document.body.classList.contains('slop-mode') || wantedTag !== currentTag) {
+                    const mode = wantedMode;
+                    const tag = wantedTag;
+                    try {
+                        await animateSelection(mode, tag);
+                    } catch (error) {
+                        console.error('Portfolio transition failed:', error);
+                        applySelection(mode, tag);
+                    }
+                }
+            } finally {
+                transitioning = false;
+            }
+        };
         toggle.checked = false;
-        toggle.addEventListener('change', () => setMode(toggle.checked));
-        window.addEventListener('pageshow', () => setMode(toggle.checked));
+        toggle.addEventListener('change', () => {
+            wantedMode = toggle.checked;
+            drainTransitions();
+        });
+        selector.querySelectorAll('button[data-tag]').forEach(button => button.addEventListener('click', () => {
+            wantedTag = button.dataset.tag;
+            drainTransitions();
+        }));
+        window.addEventListener('pageshow', () => {
+            wantedMode = toggle.checked;
+            drainTransitions();
+        });
 
         const form = document.getElementById('slop-chat-form');
         const input = form.querySelector('input');
