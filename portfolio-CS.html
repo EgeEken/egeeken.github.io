@@ -39,7 +39,6 @@
         @keyframes slop-rainbow { to { background-position: 150% 0; } }
         @keyframes slop-shine { 45%, 100% { transform: translateX(110%); } }
         @keyframes slop-drift { 0% { transform: translate(-6%, 3%) scale(.94); } 50% { transform: translate(12%, -8%) scale(1.08); } 100% { transform: translate(3%, 14%) scale(1.15); } }
-        @keyframes slop-marquee { to { transform: translateX(-50%); } }
         @keyframes slop-pulse { 50% { box-shadow: 0 0 0 6px #a4ffbf00; } }
 
         body.cs-portfolio.slop-mode {
@@ -187,7 +186,7 @@
         .slop-mode .slop-ide-bar b { color: #ff88bd; letter-spacing: 3px; margin-right: 10px; }
         .slop-mode .slop-trust { margin: 26px 0 10px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
         .slop-mode .slop-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-        .slop-mode .slop-marquee-track { display: flex; width: max-content; animation: slop-marquee 69s linear infinite; }
+        .slop-mode .slop-marquee-track { display: flex; width: max-content; transform: translate3d(var(--slop-marquee-offset, 0px), 0, 0); will-change: transform; }
         .slop-mode .slop-marquee-track > div { display: flex; gap: 14px; padding-right: 14px; align-items: center; }
         .slop-mode .slop-brand {
             display: inline-flex;
@@ -208,7 +207,6 @@
         .slop-mode .slop-brand-icon svg { width: 100%; height: 100%; }
         .slop-mode .slop-brand img.slop-brand-icon { width: auto; min-width: 32px; max-width: 92px; }
         .slop-mode .slop-brand-icon[hidden] { display: none; }
-        .slop-mode .slop-marquee:hover .slop-marquee-track { animation-play-state: paused; }
         .slop-mode > #tag-selector {
             text-align: center;
             border-radius: 24px;
@@ -294,6 +292,15 @@
         .slop-mode .slop-chat { position: fixed; right: 16px; bottom: 16px; z-index: 900; text-align: right; max-width: calc(100vw - 32px); }
         .slop-mode .slop-chat summary { list-style: none; display: inline-flex; }
         .slop-mode .slop-chat summary::-webkit-details-marker { display: none; }
+
+        .slop-mode .slop-chat summary { gap: 6px; }
+        .slop-mode .slop-chat-trigger-icon {
+            display: inline-block;
+            transform: rotate(0) scale(1);
+            transition: transform .36s cubic-bezier(.2, .8, .2, 1.3);
+        }
+        .slop-mode .slop-chat-expanded .slop-chat-trigger-icon { transform: rotate(135deg) scale(1.22); }
+        .slop-mode .slop-chat-box { transform-origin: bottom right; }
         .slop-mode .slop-chat-box {
             text-align: left;
             width: min(390px, calc(100vw - 32px));
@@ -452,9 +459,8 @@
             outline: none;
         }
         .slop-mode .slop-marquee { padding: 8px 0; }
-        .slop-mode .slop-marquee.slop-brand-paused .slop-marquee-track { animation-play-state: paused; }
         .slop-mode .slop-marquee:has(.slop-brand:focus-visible) { overflow-x: auto; mask-image: none; }
-        .slop-mode .slop-marquee:has(.slop-brand:focus-visible) .slop-marquee-track { animation: none; }
+        .slop-mode .slop-marquee:has(.slop-brand:focus-visible) .slop-marquee-track { transform: none; }
         .slop-mode .slop-marquee:has(.slop-brand:focus-visible) #slop-brand-repeat { display: none; }
         #slop-brand-tooltip {
             position: fixed;
@@ -971,7 +977,7 @@
         </div>
     </footer>
     <details class="slop-only slop-chat" id="slop-chat" hidden>
-        <summary class="slop-cta">✦ Chat with EgeGPT</summary>
+        <summary class="slop-cta"><span class="slop-chat-trigger-icon" aria-hidden="true">✦</span> Chat with EgeGPT</summary>
         <div class="slop-chat-box">
             <div class="slop-chat-header">
                 <span class="slop-chat-avatar" aria-hidden="true">✦</span>
@@ -1039,11 +1045,13 @@
         const marquee = brandRow.closest('.slop-marquee');
         const tooltip = document.getElementById('slop-brand-tooltip');
         let activeBrand = null;
+        let brandPinned = false;
+        let lastBrandPointerType = 'mouse';
         const hideBrand = () => {
             if (activeBrand) activeBrand.classList.remove('slop-brand-active');
             activeBrand = null;
             tooltip.hidden = true;
-            marquee.classList.remove('slop-brand-paused');
+            brandPinned = false;
         };
         const positionBrand = () => {
             if (!activeBrand) return;
@@ -1064,7 +1072,6 @@
             hideBrand();
             activeBrand = brand;
             brand.classList.add('slop-brand-active');
-            marquee.classList.add('slop-brand-paused');
             tooltip.textContent = brand.dataset.relation;
             tooltip.hidden = false;
             positionBrand();
@@ -1076,7 +1083,7 @@
         });
         marquee.addEventListener('pointerout', event => {
             const brand = event.target.closest('.slop-brand');
-            if (brand && brand === activeBrand && !brand.contains(event.relatedTarget) && !brand.matches(':focus-visible')) hideBrand();
+            if (brand && brand === activeBrand && !brandPinned && !brand.contains(event.relatedTarget) && !brand.matches(':focus-visible')) hideBrand();
         });
         marquee.addEventListener('focusin', event => {
             const brand = event.target.closest('.slop-brand');
@@ -1088,11 +1095,16 @@
         marquee.addEventListener('focusout', event => {
             if (event.target === activeBrand) hideBrand();
         });
+        marquee.addEventListener('pointerdown', event => { lastBrandPointerType = event.pointerType; });
         marquee.addEventListener('click', event => {
             const brand = event.target.closest('.slop-brand');
             if (!brand) return;
-            if (event.pointerType === 'touch' && brand === activeBrand) hideBrand();
-            else showBrand(brand);
+            const touch = (event.pointerType || lastBrandPointerType) === 'touch';
+            if (touch && brand === activeBrand && brandPinned) hideBrand();
+            else {
+                showBrand(brand);
+                brandPinned = touch;
+            }
         });
         document.addEventListener('pointerdown', event => {
             if (activeBrand && !event.target.closest('.slop-brand')) hideBrand();
@@ -1106,6 +1118,77 @@
 
         const starCanvas = document.getElementById('slop-stars');
         const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        const brandTrack = brandRow.parentElement;
+        const brandPointer = {x: 0, y: 0, active: false};
+        let brandFrame = 0;
+        let brandTime = null;
+        let brandOffset = 0;
+        let brandSpeed = 1;
+
+        const proximitySpeed = (x, y, rect) => {
+            const dx = Math.max(rect.left - x, 0, x - rect.right);
+            const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+            const t = Math.min(1, Math.hypot(dx, dy) / 140);
+            return t * t * (3 - 2 * t);
+        };
+        const easeBrandSpeed = (speed, target, dt) => {
+            const rate = target < speed ? 8 : 3.5;
+            const next = target + (speed - target) * Math.exp(-rate * dt);
+            return Math.abs(next - target) < .006 ? target : next;
+        };
+        const tickBrands = now => {
+            brandFrame = 0;
+            if (!document.body.classList.contains('slop-mode') || motionPreference.matches || document.hidden) return;
+            const dt = brandTime === null ? 0 : Math.min(.05, (now - brandTime) / 1000);
+            brandTime = now;
+            const keyboardFocus = marquee.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+            if (!keyboardFocus) {
+                if (marquee.scrollLeft) marquee.scrollLeft = 0;
+                const rect = marquee.getBoundingClientRect();
+                const target = brandPinned ? 0 : brandPointer.active ? proximitySpeed(brandPointer.x, brandPointer.y, rect) : 1;
+                brandSpeed = easeBrandSpeed(brandSpeed, target, dt);
+                const width = brandRow.getBoundingClientRect().width;
+                if (width > 0) {
+                    brandOffset = (brandOffset + width / 69 * brandSpeed * dt) % width;
+                    brandTrack.style.setProperty('--slop-marquee-offset', -brandOffset + 'px');
+                }
+                if (activeBrand) positionBrand();
+            } else {
+                brandSpeed = 0;
+            }
+            brandFrame = requestAnimationFrame(tickBrands);
+        };
+        const stopBrands = () => {
+            cancelAnimationFrame(brandFrame);
+            brandFrame = 0;
+            brandTime = null;
+            brandPointer.active = false;
+        };
+        const startBrands = () => {
+            if (brandFrame || motionPreference.matches || document.hidden || !document.body.classList.contains('slop-mode')) return;
+            brandTime = null;
+            brandFrame = requestAnimationFrame(tickBrands);
+        };
+        window.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') {
+                brandPointer.active = false;
+                return;
+            }
+            brandPointer.x = event.clientX;
+            brandPointer.y = event.clientY;
+            brandPointer.active = true;
+        }, {passive: true});
+        document.documentElement.addEventListener('pointerleave', () => { brandPointer.active = false; });
+        window.addEventListener('blur', () => { brandPointer.active = false; });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopBrands();
+            else startBrands();
+        });
+        motionPreference.addEventListener('change', () => {
+            if (motionPreference.matches) stopBrands();
+            else startBrands();
+        });
         const ctx = starCanvas.getContext('2d');
         const stars = [];
         const cursor = {x: 0, y: 0, active: false};
@@ -1261,6 +1344,59 @@
             else startStars();
         });
 
+
+        const chatTrigger = chat.querySelector('summary');
+        const chatBox = chat.querySelector('.slop-chat-box');
+        let chatWantedOpen = false;
+        let chatMotion = null;
+        const closedChat = {opacity: 0, transform: 'translateY(16px) scale(.86)'};
+        const openChat = {opacity: 1, transform: 'none'};
+        const resetChat = () => {
+            chatWantedOpen = false;
+            if (chatMotion) chatMotion.cancel();
+            chatMotion = null;
+            chat.classList.remove('slop-chat-expanded');
+            chatBox.inert = false;
+            chat.open = false;
+        };
+        const animateChat = open => {
+            chatWantedOpen = open;
+            const wasOpen = chat.open;
+            const style = wasOpen ? getComputedStyle(chatBox) : null;
+            const from = style ? {opacity: style.opacity, transform: style.transform} : closedChat;
+            if (chatMotion) chatMotion.cancel();
+            chatMotion = null;
+            chat.classList.toggle('slop-chat-expanded', open);
+            if (motionPreference.matches || !chatBox.animate) {
+                chat.open = open;
+                chatBox.inert = false;
+                return;
+            }
+            chat.open = true;
+            chatBox.inert = !open;
+            const animation = chatBox.animate([from, open ? openChat : closedChat], {
+                duration: open ? 380 : 230,
+                easing: open ? 'cubic-bezier(.18, .85, .3, 1)' : 'cubic-bezier(.4, 0, .8, .5)',
+                fill: 'both'
+            });
+            chatMotion = animation;
+            animation.finished.then(() => {
+                if (chatMotion !== animation) return;
+                chatMotion = null;
+                if (!chatWantedOpen) chat.open = false;
+                chatBox.inert = false;
+                animation.cancel();
+            }).catch(() => {});
+        };
+        chatTrigger.addEventListener('click', event => {
+            event.preventDefault();
+            animateChat(!chatWantedOpen);
+        });
+        motionPreference.addEventListener('change', () => {
+            if (!motionPreference.matches || !chatMotion) return;
+            animateChat(chatWantedOpen);
+        });
+
         let brandsLoaded = false;
         let saleDeadline = null;
         let saleInterval = null;
@@ -1285,8 +1421,9 @@
                 description.textContent = enabled && parody ? parody : original;
             });
             if (!enabled) {
-                chat.open = false;
+                resetChat();
                 hideBrand();
+                stopBrands();
                 stopStars();
                 clearInterval(saleInterval);
                 saleInterval = null;
@@ -1306,6 +1443,7 @@
             updateSale();
             if (saleInterval === null) saleInterval = setInterval(updateSale, 1000);
             startStars();
+            startBrands();
         };
 
         const header = document.querySelector('body > header');
