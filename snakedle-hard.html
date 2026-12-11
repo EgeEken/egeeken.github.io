@@ -436,6 +436,7 @@
         </div>
     </div>
 
+    <script src="assets/snakedle-engine.js"></script>
     <script>
         const DAILY_PARAMETER_LIMITS = {
             mapSize: { min: 7, max: 10 },
@@ -458,7 +459,13 @@
         const dayNumber = daySelection.dayNumber;
         const isAdminPreviewDay = daySelection.isAdminPreviewDay;
         const queryDailyParameterOverride = parseDailyParameterOverride(window.location.search);
-        let dailyParameters = queryDailyParameterOverride || pickConstrainedParameters(dayNumber, DAILY_PARAMETER_LIMITS);
+        const useV2Daily = dayNumber >= SnakedleEngine.FIRST_DAY;
+        const v2Override = isAdminPreviewDay && queryDailyParameterOverride
+            && Object.values(queryDailyParameterOverride).every(Number.isInteger)
+            ? queryDailyParameterOverride : null;
+        let dailyParameters = useV2Daily
+            ? (v2Override || SnakedleEngine.dayConfig(dayNumber).params)
+            : (queryDailyParameterOverride || pickConstrainedParameters(dayNumber, DAILY_PARAMETER_LIMITS));
         let GRID_SIZE = dailyParameters.mapSize;
         let CELL_SIZE = 420 / GRID_SIZE;
         let FRUIT_COUNT = dailyParameters.fruitCount;
@@ -606,10 +613,12 @@
         }
 
         async function initializeGame() {
-            await Promise.all([loadSelectedDayParams(), loadPreloadedDailies()]);
-            dailyParameters = pickConstrainedParameters(dayNumber, DAILY_PARAMETER_LIMITS);
-            if (queryDailyParameterOverride) {
-                dailyParameters = queryDailyParameterOverride;
+            if (!useV2Daily) {
+                await Promise.all([loadSelectedDayParams(), loadPreloadedDailies()]);
+                dailyParameters = pickConstrainedParameters(dayNumber, DAILY_PARAMETER_LIMITS);
+                if (queryDailyParameterOverride) {
+                    dailyParameters = queryDailyParameterOverride;
+                }
             }
             applyDailyParameters(dailyParameters);
             rebuildMoveGrid(MAX_MOVES);
@@ -1004,6 +1013,12 @@
         }
 
         async function generateDailyPuzzle(day) {
+            if (day >= SnakedleEngine.FIRST_DAY) {
+                const map = await SnakedleEngine.generateAsync(day, v2Override, false);
+                return { ...map, walls: new Set(map.walls.map(wall => cellKey(wall.x, wall.y))) };
+            }
+
+            // Days 1–268 retain the original seeded generator and preload data.
             const preloadedPuzzle = getPreloadedPuzzle(day);
             if (preloadedPuzzle) {
                 return preloadedPuzzle;
