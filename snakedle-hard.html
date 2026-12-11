@@ -97,7 +97,23 @@
             }
         }
 
+        html, button, #dpad-snakedle {
+            touch-action: manipulation;
+        }
+
+        #dpad-snakedle, #snakedle-canvas {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        @media (pointer: coarse) {
+            .snakedle-btn, #submit-snakedle {
+                transition: none;
+            }
+        }
+
         #snakedle-canvas {
+            touch-action: none;
             width: min(94vw, 672px);
             height: auto;
             border: 3px solid #126364;
@@ -437,6 +453,7 @@
     </div>
 
     <script src="assets/snakedle-engine-v3.js"></script>
+    <script src="assets/snakedle-play.js"></script>
     <script>
         const DAILY_PARAMETER_LIMITS = {
             mapSize: { min: 7, max: 10 },
@@ -490,7 +507,7 @@
         const MOVE_ICON_SIZE_STEP_EM = 0.13;
 
         const canvas = document.getElementById('snakedle-canvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         const fruitProgressEl = document.getElementById('fruit-progress');
         const moveProgressEl = document.getElementById('move-progress');
         const dailyLabelEl = document.getElementById('daily-label');
@@ -1290,11 +1307,11 @@
             }
 
             const nextHeadKey = cellKey(nextHead.x, nextHead.y);
-            const fruitAtHead = fruitIndex.has(nextHeadKey) ? fruitIndex.get(nextHeadKey) : -1;
+            const fruitAtHead = fruitIndex.get(nextHeadKey) ?? -1;
             const willEat = fruitAtHead >= 0 && (mask & (1 << fruitAtHead)) === 0;
-            const collisionBody = willEat ? body : body.slice(0, -1);
-            if (collisionBody.some(c => c.x === nextHead.x && c.y === nextHead.y)) {
-                return { valid: false };
+            const collisionLimit = willEat ? body.length : body.length - 1;
+            for (let i = 0; i < collisionLimit; i++) {
+                if (body[i].x === nextHead.x && body[i].y === nextHead.y) return { valid: false };
             }
 
             // make sure it's invalid if the snake tries to move backward into itself, even if its size is 2 meaning that the tail would move away
@@ -1302,10 +1319,7 @@
                 return { valid: false };
             }
 
-            const nextBody = [nextHead, ...body.map(c => ({ x: c.x, y: c.y }))];
-            if (!willEat) {
-                nextBody.pop();
-            }
+            const nextBody = [nextHead, ...body.slice(0, collisionLimit)];
 
             let nextMask = mask;
             if (willEat) {
@@ -1315,40 +1329,10 @@
             return { valid: true, body: nextBody, mask: nextMask };
         }
 
+        const simulateRoute = SnakedlePlay.createSimulator(advanceState, cellKey, countBits);
+
         function simulateMoves(moves) {
-            if (!puzzle) {
-                return { frames: [], state: 'running', movesUsed: 0, fruitsEaten: 0 };
-            }
-
-            const fruitIndex = new Map();
-            puzzle.fruits.forEach((fruit, i) => fruitIndex.set(cellKey(fruit.x, fruit.y), i));
-            const targetMask = (1 << puzzle.fruits.length) - 1;
-
-            let body = puzzle.snakeStart.map(c => ({ x: c.x, y: c.y }));
-            let mask = 0;
-            const frames = [{ body: body.map(c => ({ ...c })), mask, state: 'running' }];
-            let resultState = 'running';
-
-            for (let i = 0; i < moves.length; i++) {
-                const step = advanceState(body, mask, moves[i], puzzle.walls, fruitIndex);
-                if (!step.valid) {
-                    resultState = 'dead';
-                    frames.push({ body: body.map(c => ({ ...c })), mask, state: 'dead' });
-                    return { frames, state: resultState, movesUsed: i + 1, fruitsEaten: countBits(mask) };
-                }
-                body = step.body;
-                mask = step.mask;
-
-                if (mask === targetMask) {
-                    resultState = 'win';
-                    frames.push({ body: body.map(c => ({ ...c })), mask, state: 'win' });
-                    return { frames, state: resultState, movesUsed: i + 1, fruitsEaten: puzzle.fruits.length };
-                }
-
-                frames.push({ body: body.map(c => ({ ...c })), mask, state: 'running' });
-            }
-
-            return { frames, state: resultState, movesUsed: moves.length, fruitsEaten: countBits(mask) };
+            return simulateRoute(puzzle, moves);
         }
 
         function countBits(num) {
@@ -1361,29 +1345,19 @@
             return count;
         }
 
+        const renderMoveGrid = SnakedlePlay.createMoveGridRenderer();
+
         function refreshMoveGrid() {
-            if (!puzzle) {
-                for (let i = 0; i < moveCells.length; i++) {
-                    const cell = moveCells[i];
-                    cell.textContent = '';
-                    cell.classList.remove('filled');
-                }
-                return;
-            }
-            for (let i = 0; i < moveCells.length; i++) {
-                const move = queueMoves[i];
-                const cell = moveCells[i];
-                if (move) {
-                    cell.textContent = ARROW[move];
-                    cell.classList.add('filled');
-                } else {
-                    cell.textContent = '';
-                    cell.classList.remove('filled');
-                }
-            }
+            renderMoveGrid(moveCells, puzzle ? queueMoves : [], ARROW);
         }
 
+        const renderBoard = SnakedlePlay.createBoardRenderer(canvas, ctx, drawStaticBoard, drawFruits, drawSnake);
+
         function drawBoard(frame) {
+            renderBoard(puzzle, GRID_SIZE, CELL_SIZE, frame);
+        }
+
+        function drawStaticBoard(ctx, puzzle, GRID_SIZE, CELL_SIZE) {
             ctx.fillStyle = '#0c2030';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1412,8 +1386,9 @@
                 ctx.lineWidth = 2;
                 ctx.strokeRect(px + 6, py + 6, CELL_SIZE - 12, CELL_SIZE - 12);
             }
+        }
 
-            const collectedMask = frame.mask;
+        function drawFruits(ctx, puzzle, CELL_SIZE, collectedMask) {
             puzzle.fruits.forEach((fruit, index) => {
                 if ((collectedMask & (1 << index)) !== 0) {
                     return;
@@ -1430,7 +1405,9 @@
                 ctx.arc(fx - fr * 0.35, fy - fr * 0.35, fr * 0.28, 0, Math.PI * 2);
                 ctx.fill();
             });
+        }
 
+        function drawSnake(ctx, CELL_SIZE, frame) {
             for (let i = frame.body.length - 1; i >= 0; i--) {
                 const segment = frame.body[i];
                 const x = segment.x * CELL_SIZE;
@@ -1513,13 +1490,13 @@
                 statusLineEl.textContent = isGeneratingPuzzle
                     ? 'Generating daily map...'
                     : 'Map unavailable.';
-                fruitProgressEl.textContent = `Fruits: 0 / ${FRUIT_COUNT}`;
-                moveProgressEl.textContent = 'Moves: 0 / --';
+                SnakedlePlay.setText(fruitProgressEl, `Fruits: 0 / ${FRUIT_COUNT}`);
+                SnakedlePlay.setText(moveProgressEl, 'Moves: 0 / --');
                 return;
             }
 
-            fruitProgressEl.textContent = `Fruits: ? / ${FRUIT_COUNT}`;
-            moveProgressEl.textContent = `Moves: ${queueMoves.length} / ${revealOptimalMoveCount ? optimalMoves.count : '??'}`;
+            SnakedlePlay.setText(fruitProgressEl, `Fruits: ? / ${FRUIT_COUNT}`);
+            SnakedlePlay.setText(moveProgressEl, `Moves: ${queueMoves.length} / ${revealOptimalMoveCount ? optimalMoves.count : '??'}`);
             drawBoard({
                 body: puzzle.snakeStart.map(c => ({ ...c })),
                 mask: 0,
@@ -1698,6 +1675,7 @@
         document.querySelectorAll('[data-dir]').forEach(btn => {
             btn.addEventListener('click', () => addMove(btn.dataset.dir));
         });
+        SnakedlePlay.bindSwipe(canvas, addMove, () => Boolean(puzzle) && !isGeneratingPuzzle && !isSubmitting && !playbackTimer && !hasSubmittedRun);
 
         undoButton.addEventListener('click', undoMove);
         clearButton.addEventListener('click', clearMoves);
