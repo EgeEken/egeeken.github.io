@@ -94,29 +94,73 @@ const SnakedlePlay = (() => {
 
     function bindSwipe(canvas, move, canMove) {
         let gesture = null;
-        const threshold = 18;
-        canvas.addEventListener('pointerdown', event => {
-            if (event.pointerType === 'mouse' || !event.isPrimary || gesture || !canMove()) return;
-            gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, used: false };
-            canvas.setPointerCapture(event.pointerId);
-        });
-        function advance(event) {
-            if (!gesture || gesture.id !== event.pointerId || gesture.used) return;
-            const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+        const threshold = 16;
+
+        function begin(id, x, y) {
+            gesture = canMove() ? { id, x, y, used: false } : null;
+        }
+
+        function advance(id, x, y) {
+            if (!gesture || gesture.id !== id || gesture.used) return;
+            const dx = x - gesture.x, dy = y - gesture.y;
             if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return;
             gesture.used = true;
             if (canMove()) move(Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
         }
-        canvas.addEventListener('pointermove', advance);
-        canvas.addEventListener('pointerup', event => {
-            advance(event);
-            if (gesture && gesture.id === event.pointerId) gesture = null;
+
+        function preventScroll(event) {
+            if (event.cancelable) event.preventDefault();
+        }
+
+        // Native touch events avoid browser-specific pointer capture and cancellation.
+        const options = { passive: false };
+        canvas.addEventListener('touchstart', event => {
+            preventScroll(event);
+            if (event.touches.length !== 1) {
+                gesture = null;
+                return;
+            }
+            const touch = event.changedTouches[0];
+            if (touch) begin(touch.identifier, touch.clientX, touch.clientY);
+        }, options);
+
+        function trackTouch(event, finished) {
+            preventScroll(event);
+            if (!gesture) return;
+            for (const touch of Array.from(event.changedTouches)) {
+                if (touch.identifier !== gesture.id) continue;
+                advance(touch.identifier, touch.clientX, touch.clientY);
+                if (finished) gesture = null;
+                break;
+            }
+        }
+
+        canvas.addEventListener('touchmove', event => trackTouch(event, false), options);
+        canvas.addEventListener('touchend', event => trackTouch(event, true), options);
+        canvas.addEventListener('touchcancel', () => { gesture = null; });
+
+        // Keep pen and pointer-only touchscreen support without handling touch twice.
+        const hasTouchEvents = 'ontouchstart' in window || typeof TouchEvent !== 'undefined';
+        canvas.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'mouse' || (event.pointerType === 'touch' && hasTouchEvents) || event.isPrimary === false) return;
+            begin(event.pointerId, event.clientX, event.clientY);
+            if (gesture && canvas.setPointerCapture) {
+                try { canvas.setPointerCapture(event.pointerId); } catch {}
+            }
         });
-        function cancel(event) {
+        function trackPointer(event, finished) {
+            if (event.pointerType === 'mouse' || (event.pointerType === 'touch' && hasTouchEvents)) return;
+            advance(event.pointerId, event.clientX, event.clientY);
+            if (finished && gesture && gesture.id === event.pointerId) gesture = null;
+        }
+        canvas.addEventListener('pointermove', event => trackPointer(event, false));
+        canvas.addEventListener('pointerup', event => trackPointer(event, true));
+        function cancelPointer(event) {
+            if (event.pointerType === 'touch' && hasTouchEvents) return;
             if (gesture && gesture.id === event.pointerId) gesture = null;
         }
-        canvas.addEventListener('pointercancel', cancel);
-        canvas.addEventListener('lostpointercapture', cancel);
+        canvas.addEventListener('pointercancel', cancelPointer);
+        canvas.addEventListener('lostpointercapture', cancelPointer);
     }
 
     function setText(element, value) {
