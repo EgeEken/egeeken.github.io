@@ -491,6 +491,7 @@
         </div>
     </div>
 
+    <script src="assets/snakedle-engine.js"></script>
     <script>
         function parseRandomPageMode() {
             const searchParams = new URLSearchParams(window.location.search);
@@ -889,6 +890,12 @@
         }
 
         async function generateDailyPuzzle(day) {
+            if (randomPageMode.isDayParamsPreview && day >= SnakedleEngine.FIRST_DAY
+                && gridSize >= 7 && fruitCount >= 8 && wallCount >= 10
+                && isValidParameterSet(gridSize, fruitCount, wallCount)) {
+                const map = await SnakedleEngine.generateAsync(day, { mapSize: gridSize, fruitCount, wallCount });
+                return { ...map, walls: new Set(map.walls.map(wall => cellKey(wall.x, wall.y))) };
+            }
             const baseSeed = day * 2654435761;
             const allCells = [];
             console.time('Puzzle generation for parameters: ', day, gridSize, fruitCount, wallCount);
@@ -1183,7 +1190,19 @@
             return { valid: true, body: nextBody, mask: nextMask };
         }
 
+        let simulationCache = null;
+
         function simulateMoves(moves) {
+            const key = moves.join('');
+            if (simulationCache && simulationCache.puzzle === puzzle && simulationCache.key === key) {
+                return simulationCache.result;
+            }
+            const result = simulateMovesUncached(moves);
+            simulationCache = { puzzle, key, result };
+            return result;
+        }
+
+        function simulateMovesUncached(moves) {
             if (!puzzle) {
                 return { frames: [], state: 'running', movesUsed: 0, fruitsEaten: 0 };
             }
