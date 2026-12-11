@@ -389,42 +389,56 @@ const SnakedleEngine = (function createEngine() {
         const point=i=>({x:i%p.n,y:Math.floor(i/p.n)});
         return {snakeStart:p.body.map(point),fruits:p.fruits.map(point),walls:p.walls.map(point),optimalMoves:{count:optimal.count,moves:optimal.moves},parameters:params,difficulty:{...difficulty,target,layout:p.layout,attempts,expanded:totalExpanded}};
     }
-    function inverted(day,map){
+    function invertedBudget(map,requested){
         const n=map.parameters.mapSize,id=c=>c.y*n+c.x;
         const p={n,body:map.snakeStart.map(id),fruits:map.fruits.map(id),walls:map.walls.map(id)};
         const e=prepare(p),opt=map.optimalMoves.count;
-        const r=rng(Math.imul(day,0x27d4eb2d)^0x6e4a1b55);
-        const initial=opt-randomInt(r,Math.floor(opt/2)+1);
+        if(!e||!Number.isInteger(opt)||opt<2)throw new Error('Invalid Inverted Snakedle map');
+        const initial=Math.max(1,Math.min(opt-1,requested));
+        const route=map.optimalMoves.moves||[];
         const prefix=[0];let s=e.start;
-        for(const d of map.optimalMoves.moves){
+        for(const d of route){
             const i=DIRS.indexOf(d),t=e.step(s,i);
             s=e.materialize(s,t,i);prefix.push(e.counts[s.mask]);
         }
-        for(const limit of [...new Set([initial,Math.min(opt,initial+2),Math.min(opt,initial+5),opt])]){
-            let upper=e.m;
-            while(upper>prefix[limit]&&e.bound(p.body[0],e.full,upper)>limit)upper--;
+        const limits=[initial,Math.min(opt-1,initial+2),Math.min(opt-1,initial+5),opt-1,Math.max(1,Math.floor(initial/2))];
+        for(const limit of new Set(limits)){
+            const lower=prefix[Math.min(limit,prefix.length-1)];
+            let upper=e.m-1;
+            while(upper>lower&&e.bound(p.body[0],e.full,upper)>limit)upper--;
             let capped=false;
-            for(let k=upper;k>prefix[limit];k--){
+            for(let k=upper;k>lower;k--){
                 const result=solve(e,k,limit,18000);
-                if(Number.isFinite(result.count))return {...map,moveLimit:limit,maxCollectableFruits:k};
+                if(Number.isFinite(result.count))return {moveLimit:limit,maxCollectableFruits:k,solveMoves:result.moves};
                 if(!result.exhausted){capped=true;break;}
             }
-            if(!capped)return {...map,moveLimit:limit,maxCollectableFruits:prefix[limit]};
+            if(!capped&&lower>0)return {moveLimit:limit,maxCollectableFruits:lower,solveMoves:route.slice(0,limit)};
         }
-        return {...map,moveLimit:opt,maxCollectableFruits:e.m};
+        // A shortest route to the first fruit cannot collect two fruits.
+        const first=solve(e,1,opt-1,18000);
+        if(Number.isFinite(first.count)&&first.count>0)return {moveLimit:first.count,maxCollectableFruits:1,solveMoves:first.moves};
+        // One move is always cheap to certify, even if all longer searches hit their caps.
+        const one=solve(e,1,1,16);
+        return {moveLimit:1,maxCollectableFruits:Number.isFinite(one.count)?1:0,solveMoves:one.moves||[]};
+    }
+    function inverted(day,map){
+        const opt=map.optimalMoves.count;
+        const r=rng(Math.imul(day,0x27d4eb2d)^0x6e4a1b55);
+        const initial=opt-randomInt(r,Math.floor(opt/2)+1);
+        return {...map,...invertedBudget(map,initial)};
     }
     function generateAsync(day,override=null,isInverted=false){
         if(typeof Worker==='undefined'||location.protocol==='file:'){
             return Promise.resolve().then(()=>{const map=generate(day,override);return isInverted?inverted(day,map):map;});
         }
         return new Promise((resolve,reject)=>{
-            const worker=new Worker('assets/snakedle-engine-v3.js');
+            const worker=new Worker('assets/snakedle-engine-v3.js?v=inverted2');
             worker.onmessage=({data})=>{worker.terminate();if(data.error)reject(new Error(data.error));else resolve(data.map);};
             worker.onerror=event=>{worker.terminate();reject(new Error(event.message||'Snakedle worker failed'));};
             worker.postMessage({day,override,isInverted});
         });
     }
-    return {FIRST_DAY,dayConfig,generate,generateAsync,inverted,prepare,solve};
+    return {FIRST_DAY,dayConfig,generate,generateAsync,inverted,invertedBudget,prepare,solve};
 })();
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
