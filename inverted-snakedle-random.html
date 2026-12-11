@@ -496,6 +496,7 @@
         </div>
     </div>
 
+    <script src="assets/snakedle-engine-v3.js?v=inverted2"></script>
     <script src="assets/snakedle-play.js?v=2"></script>
     <script>
         const RANDOM_DEFAULTS = {
@@ -1223,6 +1224,15 @@
             return { fruits: bestFruits, moves: reversed };
         }
 
+        function correctedInvertedBudget(candidate, optimal, requested) {
+            return SnakedleEngine.invertedBudget({
+                ...candidate,
+                walls: [...candidate.walls].map(parseKey),
+                parameters: { mapSize: gridSize },
+                optimalMoves: optimal
+            }, requested);
+        }
+
         async function generateDailyPuzzle(day) {
             const baseSeed = day * 2654435761;
             const allCells = [];
@@ -1275,6 +1285,9 @@
                 const maxReduction = Math.floor(optimal.count / 2);
                 const reduction = maxReduction > 0 ? Math.floor(budgetRng() * (maxReduction + 1)) : 0;
                 const allowedMoves = Math.max(0, optimal.count - reduction);
+                if (allowedMoves >= optimal.count || allowedMoves < 1) {
+                    return { ...candidate, optimalMoves: optimal, ...correctedInvertedBudget(candidate, optimal, allowedMoves) };
+                }
                 const bestRoute = findBestMovesForLimit(candidate, allowedMoves, MAX_SEARCH);
                 const maxCollectable = bestRoute.fruits;
 
@@ -1294,16 +1307,12 @@
             };
             setGenerationOverlay(true, generationStartMs, 'Using fallback map...');
             const fallbackOptimal = findOptimalMoves(fallback, MAX_SEARCH);
-            const fallbackLimit = Number.isFinite(fallbackOptimal.count) ? fallbackOptimal.count : gridSize * gridSize;
-            const fallbackBestRoute = findBestMovesForLimit(fallback, fallbackLimit, MAX_SEARCH);
-            const fallbackCollectable = fallbackBestRoute.fruits;
+            const fallbackBudget = correctedInvertedBudget(fallback, fallbackOptimal, fallbackOptimal.count - 1);
             await yieldToUi();
             return {
                 ...fallback,
                 optimalMoves: fallbackOptimal,
-                moveLimit: fallbackLimit,
-                maxCollectableFruits: fallbackCollectable,
-                solveMoves: fallbackBestRoute.moves
+                ...fallbackBudget
             };
         }
 
