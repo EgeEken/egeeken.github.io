@@ -30,8 +30,11 @@ const SnakedleEngine = (function createEngine() {
         const target=t<0.10?0:t<0.65?1:t<0.95?2:3;
         const s=r();
         const mapSize=s<0.53?8:s<0.92?9:10;
-        const fruitCount=8+randomInt(r,mapSize===8?4:3);
-        const wallCount=Math.min(30,Math.floor(mapSize*mapSize/2)-fruitCount,Math.round(mapSize*mapSize*(0.21+r()*0.10)));
+        let fruitCount=8+randomInt(r,mapSize===8?4:3);
+        const density=0.21+r()*0.10;
+        const dense=mapSize===8&&target>0&&rng(Math.imul(day,0x7feb352d)^0x5ca7a9e3)()<0.12;
+        if(dense)fruitCount=12;
+        const wallCount=dense?20:Math.min(30,Math.floor(mapSize*mapSize/2)-fruitCount,Math.round(mapSize*mapSize*density));
         return {target,params:{mapSize,fruitCount,wallCount}};
     }
     function adjacency(n) {
