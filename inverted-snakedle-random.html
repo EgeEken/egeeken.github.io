@@ -1364,7 +1364,19 @@
             return { valid: true, body: nextBody, mask: nextMask };
         }
 
+        let simulationCache = null;
+
         function simulateMoves(moves) {
+            const key = moves.join('');
+            if (simulationCache && simulationCache.puzzle === puzzle && simulationCache.key === key && simulationCache.limit === moveLimit) {
+                return simulationCache.result;
+            }
+            const result = simulateMovesUncached(moves);
+            simulationCache = { puzzle, key, limit: moveLimit, result };
+            return result;
+        }
+
+        function simulateMovesUncached(moves) {
             if (!puzzle) {
                 return { frames: [], state: 'running', movesUsed: 0, fruitsEaten: 0 };
             }
