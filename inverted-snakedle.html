@@ -428,7 +428,7 @@
         </div>
     </div>
 
-    <script src="assets/snakedle-engine-v3.js"></script>
+    <script src="assets/snakedle-engine-v3.js?v=inverted2"></script>
     <script src="assets/snakedle-play.js?v=2"></script>
     <script>
         const DAILY_PARAMETER_LIMITS = {
@@ -931,6 +931,15 @@
             const safeMoveLimit = Number.isFinite(preloadedMeta.moveLimit)
                 ? preloadedMeta.moveLimit
                 : preloadedMap.optimalMoves.count;
+            if (safeMoveLimit < 1 || safeMoveLimit >= preloadedMap.optimalMoves.count ||
+                preloadedMeta.maxCollectableFruits >= mapFruitsList.length) {
+                const candidate = { walls: mapWallsSet, fruits: mapFruitsList, snakeStart: mapSnakeStartList };
+                return {
+                    ...candidate,
+                    optimalMoves: preloadedMap.optimalMoves,
+                    ...correctedInvertedBudget(candidate, preloadedMap.optimalMoves, safeMoveLimit)
+                };
+            }
             const safeMaxCollectable = Number.isFinite(preloadedMeta.maxCollectableFruits)
                 ? preloadedMeta.maxCollectableFruits
                 : findMaxCollectableFruits(
@@ -1304,6 +1313,15 @@
             return bestFruits;
         }
 
+        function correctedInvertedBudget(candidate, optimal, requested) {
+            return SnakedleEngine.invertedBudget({
+                ...candidate,
+                walls: [...candidate.walls].map(parseKey),
+                parameters: { mapSize: GRID_SIZE },
+                optimalMoves: optimal
+            }, requested);
+        }
+
         async function generateDailyPuzzle(day) {
             if (day >= SnakedleEngine.FIRST_DAY) {
                 const map = await SnakedleEngine.generateAsync(day, v2Override, true);
@@ -1366,15 +1384,14 @@
                 const maxReduction = Math.floor(optimal.count / 2);
                 const reduction = maxReduction > 0 ? Math.floor(budgetRng() * (maxReduction + 1)) : 0;
                 const allowedMoves = Math.max(0, optimal.count - reduction);
-                const maxCollectable = reduction === 0
-                    ? FRUIT_COUNT
-                    : findMaxCollectableFruits(candidate, allowedMoves, MAX_SEARCH);
+                const budget = allowedMoves >= optimal.count || allowedMoves < 1
+                    ? correctedInvertedBudget(candidate, optimal, allowedMoves)
+                    : { moveLimit: allowedMoves, maxCollectableFruits: findMaxCollectableFruits(candidate, allowedMoves, MAX_SEARCH) };
 
                 const dailyPuzzle = {
                     ...candidate,
                     optimalMoves: optimal,
-                    moveLimit: allowedMoves,
-                    maxCollectableFruits: maxCollectable
+                    ...budget
                 };
                 logPreloadedDailyExport(day, dailyPuzzle);
                 return dailyPuzzle;
@@ -1386,16 +1403,12 @@
                 snakeStart: [{ x: 0, y: 1 }, { x: 0, y: 0 }]
             };
             const fallbackOptimal = findOptimalMoves(fallbackCandidate, MAX_SEARCH);
-            const fallbackLimit = Number.isFinite(fallbackOptimal.count) ? fallbackOptimal.count : GRID_SIZE * GRID_SIZE;
-            const fallbackCollectable = Number.isFinite(fallbackOptimal.count)
-                ? FRUIT_COUNT
-                : findMaxCollectableFruits(fallbackCandidate, fallbackLimit, MAX_SEARCH);
+            const fallbackBudget = correctedInvertedBudget(fallbackCandidate, fallbackOptimal, fallbackOptimal.count - 1);
             await yieldToUi();
             const fallbackPuzzle = {
                 ...fallbackCandidate,
                 optimalMoves: fallbackOptimal,
-                moveLimit: fallbackLimit,
-                maxCollectableFruits: fallbackCollectable
+                ...fallbackBudget
             };
             logPreloadedDailyExport(day, fallbackPuzzle);
             return fallbackPuzzle;
