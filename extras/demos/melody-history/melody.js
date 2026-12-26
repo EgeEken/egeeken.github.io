@@ -602,7 +602,7 @@ for(const year of years){
     $("timeline-dots").append(button);timelineDots.set(year,button);
 }
 $("bibliography").innerHTML=Object.keys(sources).map(sourceLink).join("");
-$("year-range").addEventListener("input",e=>{stopPlayback();setYear(+e.target.value,{move:false});});
+$("year-range").addEventListener("input",e=>{const year=+e.target.value;stopPlayback();setYear(year,{move:false});});
 $("year-range").addEventListener("change",()=>{const event=selectedEvent();if(event?.coords&&state.follow)focusCamera(event.coords);});
 $("play").addEventListener("click",togglePlayback);
 $("step-back").addEventListener("click",()=>step(-1));
