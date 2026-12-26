@@ -100,7 +100,7 @@ export const events = [
     {id:"sagyasar-1960", year:1960, date:"c. 1960", place:"Istanbul, Türkiye", city:"Istanbul", country:"TUR", coords:[28.9784,41.0082], anchor:true, branch:"sevgili", kind:"recording", status:"reported", title:"Hatırla Sevgili", artist:"Mustafa Sağyaşar", catalog:"Şençalar Plak SN 64 · matrix IS 32", note:"Kounadis dates the recording to around 1960. The precise year in which the Turkish title changed from Margarit to Sevgili is not established.", sources:["kounadis","topalli","itu"]},
     {id:"menderes-1960", year:1960, date:"1960", place:"Kızılay, Ankara, Türkiye", city:"Ankara", country:"TUR", coords:[32.854,39.9208], branch:"menderes", kind:"performance", status:"reported", title:"Hatırla Menderes", artist:"Anonymous political parody", note:"Retrospective accounts describe the love song's adaptation into a political parody during the 27 May coup period; one recalls it being sung in Ankara's Kızılay. Variations in the recollected lyrics suggest oral circulation. An authenticated original recording has not been located.", sources:["serbestiyet","bardakci"]},
     {id:"deran-1965", year:1965, date:"1965–71? (conflicting listings)", place:"Türkiye (recording city not established)", country:"TUR", coords:[35.2,39.1], approximate:true, branch:"sevgili", kind:"recording", status:"tentative", title:"Hatırla Sevgili", artist:"Sevim Deran", note:"Modern catalogues give conflicting dates of 1965 and 1971. The original recording or release date has not been authenticated.", sources:["deran","deranOther"]},
-    {id:"cicero-1970", year:1970, date:"23–25 October 1970 (recording sessions)", place:"Villingen, West Germany (Villingen-Schwenningen, Germany)", city:"Villingen", country:"DEU", coords:[8.459,48.06], anchor:true, branch:"tamo", kind:"recording", status:"documented", title:"Dort in der Ferne", artist:"Eugen Cicero · Balkan Rhapsody", catalog:"MPS 15 295 · track B2", note:"The original LP explicitly identifies Dort in der Ferne as Tamo Daleko. A jazz discography places the sessions in Villingen in October 1970. MPS lists the album as 1970; some release metadata differs. This recording inspired the present investigation.", sources:["cicero","ciceroTrack","ciceroSession"], media:[["Listen to the MPS recording","https://www.youtube.com/watch?v=S2oOOrllNsY"],["Album on MPS Records","https://www.mps-music.com/releases/balkan-rhapsodie/"]]},
+    {id:"cicero-1970", year:1970, date:"October 1970 (recording sessions)", place:"Villingen, West Germany (Villingen-Schwenningen, Germany)", city:"Villingen", country:"DEU", coords:[8.459,48.06], anchor:true, branch:"tamo", kind:"recording", status:"documented", title:"Dort in der Ferne", artist:"Eugen Cicero · Balkan Rhapsody", catalog:"MPS 15 295 · track B2", note:"The original LP explicitly identifies Dort in der Ferne as Tamo Daleko. A jazz discography places the sessions in Villingen in October 1970. MPS lists the album as 1970; some release metadata differs. This recording inspired the present investigation.", sources:["cicero","ciceroTrack","ciceroSession"], media:[["Listen to the MPS recording","https://www.youtube.com/watch?v=S2oOOrllNsY"],["Album on MPS Records","https://www.mps-music.com/releases/balkan-rhapsodie/"]]},
     {id:"kalina-1973", year:1973, date:"1973–74", place:"USSR (scene location not established)", branch:"russian", kind:"film", status:"documented", title:"Калина красная · Kalina Krasnaya", artist:"Vasily Shukshin", note:"Petukhova identifies the Russian romance sung by the protagonist of Shukshin's film, another example of the melody's persistence in screen culture.", sources:["petukhova"]},
     {id:"ladino-1978", year:1978, date:"1978–79? (reported)", place:"Israel (performance location not established)", country:"ISR", branch:"ladino", kind:"performance", status:"tentative", title:"Cuatro años de amor", artist:"Sephardic revival performance", note:"Earlier research notes mention a revival performance based on Levy's collection. The date, performer and place require additional confirmation.", sources:["zemer","yivo"]},
     {id:"morante-1983", year:1983, date:"1983", place:"Barcelona, Spain", city:"Barcelona", country:"ESP", coords:[2.1734,41.3851], anchor:true, branch:"ladino", kind:"score", status:"documented", title:"Cuatro años de amor", artist:"Manuel García Morante · voice and piano arrangement", note:"A Sephardic art-song arrangement published in Barcelona. This is evidence of a later arrangement, not a claim of medieval Spanish origins.", sources:["morante","moranteDate","zemer"]},
@@ -115,3 +115,122 @@ export const kinds = {
     recollection:"Oral recollection", context:"Historical context", film:"Screen appearance"
 };
 export const statuses = {documented:"Documented", reported:"Reported / approximate", tentative:"Tentative lead"};
+
+// Original URLs remain in the research catalogue. These audit decisions control what is displayed.
+export const linkAudit = {
+    "https://vmrebetiko.aegean.gr/en/item-en/?id=4054": [
+        "Kounadis Archive — Enthymisou sklira (Kounadis & Ordoulidis, 2019)",
+        "https://vmrebetiko.gr/en/item-en/?id=4054",
+        "Canonical alternate, indexed yesterday; direct crawler access unavailable"
+    ],
+    "https://www.russian-records.com/details.php?image_id=3882": [
+        null,
+        null,
+        "Original catalogue page not verified; Zemereshet and Kounadis provide related evidence"
+    ],
+    "https://kp.rusneb.ru/item/material/ah-zachem-eta-noch-pesnya-1": [
+        "Russian State Library — Morozov lyric lithograph, 1900s",
+        "https://search.rsl.ru/ru/record/01009912212",
+        "Verified alternate catalogue record"
+    ],
+    "https://russian-records.com/details.php?image_id=6697": [
+        null,
+        null,
+        "Original page not verified; Petukhova cites the Gorshkov record"
+    ],
+    "https://iverieli.nplg.gov.ge/bitstream/1234/431205/1/Pirveli_Qartuli_Fonochanawerebi.pdf#page=82": [
+        "Anzor Erkomaishvili — First Georgian phonograph recordings, p. 82",
+        "https://dspace.nplg.gov.ge/bitstream/1234/431205/1/Pirveli_Qartuli_Fonochanawerebi.pdf#page=82",
+        "Verified redirected library host"
+    ],
+    "https://radiobijelopolje.me/start-art/83499/zekic-stari-snimci-omogucavaju-razumijevanje-istorije-koja-nije-samo-suvoparni-datum-i-cinjenica": [
+        "Radio Bijelo Polje — ethnomusicologist Nikola Zekić, 2026",
+        "https://radiobijelopolje.me/rijec-o-skolstvu/83499/zekic-stari-snimci-omogucavaju-razumijevanje-istorije-koja-nije-samo-suvoparni-datum-i-cinjenica",
+        "Alternate article path indexed with relevant text; crawler could not open"
+    ],
+    "https://archive.org/details/78_enthimisou-sklira_tetos-demetriades-sorolof_gbia0535697a": [
+        "Kounadis Archive — Tetos Dimitriadis, Columbia 56047-F",
+        "https://vmrebetiko.gr/en/item-en/?id=4054",
+        "Recording catalogue indexed; Internet Archive item not verified"
+    ],
+    "https://vmrebetiko.gr/item/?id=2165": [
+        "Kounadis Archive — Apollo Music Co. score",
+        "https://vmrebetiko.aegean.gr/item/?id=2165",
+        "Alternate archive record indexed; crawler could not open"
+    ],
+    "https://tmdkarsiv.itu.edu.tr/?dil=tr&id=GMS7W3DLLR&p=5&q=%2A": [
+        null,
+        null,
+        "Exact catalogue record indexed with title and metadata but direct access could not be confirmed; Topallı and Kounadis are retained"
+    ],
+    "https://dom.lndb.lv/data/obj/file/232162.jpg": [
+        null,
+        null,
+        "Image URL could not be verified; record label available through library catalogue landing page"
+    ],
+    "https://dom.lndb.lv/data/obj/file/32016979.pdf#page=17": [
+        null,
+        null,
+        "PDF URL could not be verified; 1935 catalogue landing page retained"
+    ],
+    "https://www.nli.org.il/en/items/NNL_MUSIC_AL990039754130205171/NLI": [
+        null,
+        null,
+        "Exact National Library of Israel record not verified; Zemereshet retained"
+    ],
+    "https://www.yivo.org/cimages/2025-04-22_program_web.pdf#page=24": [
+        "YIVO — 40 Canciones Sefardíes program, p. 24",
+        "https://bin.yivo.org/cimages/2025-04-22_program_web.pdf#page=24",
+        "Verified alternate host"
+    ],
+    "https://www.yumpu.com/en/document/view/5931417/b-fonoteca-nazionale-svizzera": [
+        "Eugen Cicero official biography — October 1970 MPS sessions",
+        "https://www.eugen-cicero.de/recording_historie.html",
+        "Verified first-party replacement; exact day range not confirmed"
+    ],
+    "https://www.eylemaktas.com/biyografi305.html": [
+        "Apple Music — Eylem Aktaş, Hatırla Sevgili (2007 soundtrack)",
+        "https://music.apple.com/us/song/1793785991",
+        "Original page confirmed 404 by user; no verified archived copy"
+    ],
+    "https://egazete.cumhuriyet.com.tr/katalog/192/2007/8/12/7": [
+        "Spotify — Hatırla Sevgili original TV soundtrack, 2007",
+        "https://open.spotify.com/intl-tr/track/4mLmhSbHD8M3mvePsZcEaV",
+        "Original newspaper page not verified; label catalogue listing indexed"
+    ],
+    "https://www.youtube.com/watch?v=ylTCTu5XZZU": [
+        "André Rieu — 2019 Serbian concert preview",
+        "https://www.youtube.com/watch?v=ylTCTu5XZZU",
+        "Video metadata indexed yesterday; uploaded February 2019, before May concert"
+    ],
+    "https://www.youtube.com/watch?v=S82Y8NMJS2U": [
+        null,
+        null,
+        "Historical YouTube transfer unavailable to verification and no reliable alternate identified"
+    ],
+    "https://www.youtube.com/watch?v=amfq0AEO9Hs": [
+        null,
+        null,
+        "Historical transfer referenced by secondary article but video itself not verified"
+    ],
+    "https://www.youtube.com/watch?v=ME2KdyXZmiY": [
+        null,
+        null,
+        "Alternative transfer not verified"
+    ],
+    "https://www.youtube.com/watch?v=S2oOOrllNsY": [
+        "Listen via MPS Records (official album page)",
+        "https://www.mps-music.com/releases/balkan-rhapsodie/",
+        "Original YouTube URL not verified; official label page has listening links"
+    ],
+    "https://www.youtube.com/watch?v=IhOfxpwCfJ4": [
+        "Listen on Apple Music — 2007 original soundtrack",
+        "https://music.apple.com/us/song/1793785991",
+        "Original YouTube URL not verified; direct licensed track listing verified"
+    ],
+    "https://zemereshet.co.il/song.asp?id=1966&perf_id=3100": [
+        "Listen at Zemereshet — recording list",
+        "https://www.zemereshet.co.il/song.asp?id=1966",
+        "Individual performance URL could not be verified; recording-list page verified"
+    ]
+};

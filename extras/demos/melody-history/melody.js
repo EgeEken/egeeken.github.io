@@ -1,4 +1,4 @@
-import {events, branches, sources, kinds, statuses} from "./history.js";
+import {events, branches, sources, kinds, statuses, linkAudit} from "./history.js";
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -38,7 +38,7 @@ let cameraTween = null, countries = [], countryById = new Map(), mapGroups = [],
 let frame = 0, width = 0, height = 0, radius = 0, cx = 0, cy = 0, pixelRatio = 1;
 const pulses = new Map();
 let timer = null, timelineDots = new Map(), lastDetailKey = "";
-let lastGraphHypothesis = "", graphEvents = [], graphCaret = null, lastCatalogueKey = "";
+let lastGraphHypothesis = "", graphEvents = [], lastCatalogueKey = "", lastYearList = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function matches(event) {
@@ -67,9 +67,23 @@ function countryName(code) {
     return countryById.get(code)?.properties.name || ({TUR:"Türkiye",USA:"United States",GBR:"United Kingdom",RUS:"Russia",GRC:"Greece",SRB:"Serbia",GEO:"Georgia",HRV:"Croatia",LVA:"Latvia",DEU:"Germany",ESP:"Spain",ISR:"Israel",FRA:"France"}[code]) || code;
 }
 
+function resolveLink(label,url) {
+    const audit=linkAudit[url];
+    return audit ? (audit[1]?[audit[0]||label,audit[1]]:null) : [label,url];
+}
+
 function sourceLink(key) {
-    const source = sources[key];
+    const source=sources[key]&&resolveLink(...sources[key]);
     return source ? `<li><a href="${esc(source[1])}" target="_blank" rel="noopener noreferrer">${esc(source[0])} ↗</a></li>` : "";
+}
+
+function mediaLinks(event) {
+    const links=new Map();
+    for(const entry of event.media||[]){
+        const link=resolveLink(...entry);
+        if(link&&!links.has(link[1]))links.set(link[1],link[0]);
+    }
+    return [...links].map(([url,label])=>`<a class="media-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="media-icon">${event.kind==="score"?"▤":"▶"}</span><span>${esc(label)}</span><span class="external" aria-hidden="true">↗</span></a>`).join("");
 }
 
 function eventButton(event, className = "location-event") {
@@ -96,7 +110,7 @@ function renderDetails(force = false) {
     const siblings = available.filter(e => e.id !== event.id && (state.country ? e.country === state.country : event.coords && locationKey(e) === locationKey(event))).sort((a,b)=>a.year-b.year);
     let countryGroup = state.country ? `Occurrences in ${countryName(state.country)}` : "More at this location";
     const sourceItems = [...new Set(event.sources)].map(sourceLink).join("");
-    const media = (event.media || []).map(([label,url]) => `<a class="media-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="media-icon">${event.kind==="score"?"▤":"▶"}</span><span>${esc(label)}</span><span class="external" aria-hidden="true">↗</span></a>`).join("");
+    const media = mediaLinks(event);
     const audio = event.publicAudio ? `<audio controls preload="none" src="${esc(event.publicAudio)}" aria-label="Public-domain historical recording"></audio><p class="audio-credit">${esc(event.audioCredit)}</p>` : "";
     panel.innerHTML = `
         <p class="event-overline"><span class="event-date">${esc(event.date)}</span><span>·</span><span>${esc(event.place)}</span></p>
@@ -106,7 +120,7 @@ function renderDetails(force = false) {
         ${event.catalog ? `<p class="event-catalogue">${esc(event.catalog)}</p>` : ""}
         ${audio || media ? `<div class="media-list">${audio}${media}</div>` : ""}
         <p class="event-note">${esc(event.note)}</p>
-        <h3>Sources</h3>${sourceItems ? `<ul class="event-sources">${sourceItems}</ul>` : '<p class="event-note">No independent source located.</p>'}
+        <h3>Sources</h3>${sourceItems ? `<ul class="event-sources">${sourceItems}</ul>` : '<p class="event-note">No currently verified source link available.</p>'}
         <div class="event-actions"><button id="share-event" type="button">Copy link to occurrence ↗</button>${event.coords && state.view !== "globe" ? '<button id="show-on-globe" type="button">Show on globe</button>' : ""}</div>
         ${siblings.length ? `<div class="location-list"><h3>${esc(countryGroup)} · ${siblings.length+1}</h3>${siblings.map(e=>eventButton(e)).join("")}</div>` : ""}`;
     if (sameSelection) panel.scrollTop = scroll; else panel.scrollTop = 0;
@@ -136,12 +150,34 @@ function updateTimeline() {
         dot.classList.toggle("active",year===selected?.year && year<=state.year);
         dot.setAttribute("aria-current",year===selected?.year?"true":"false");
     }
+    layoutTimelineDots();
+    const atYear=filtered().filter(e=>e.year===state.year);
+    const listKey=state.year+"|"+state.selected+"|"+atYear.map(e=>e.id).join(",");
+    if(listKey!==lastYearList){
+        lastYearList=listKey;
+        $("year-occurrences").hidden=!atYear.length;
+        $("year-occurrences").innerHTML=atYear.length?`<span>${state.year} · ${atYear.length} occurrence${atYear.length===1?"":"s"}</span>${atYear.map(e=>eventButton(e)).join("")}`:"";
+    }
     const p = $("play");
     p.setAttribute("aria-label",state.playing?"Pause timeline":"Play timeline");
     p.title=state.playing?"Pause timeline":"Play timeline";
-    $("play-icon").textContent=state.playing?"Ⅱ":"▶";
+    $("play-icon").className="transport-icon "+(state.playing?"pause":"play");
     $("step-back").disabled=!visibleYears().some(y=>y<state.year);
     $("step-forward").disabled=!visibleYears().some(y=>y>state.year);
+}
+
+function layoutTimelineDots() {
+    const layer=$("timeline-dots"),w=layer.clientWidth;
+    if(!w)return;
+    const lanes=[];
+    for(const [year,dot] of timelineDots){
+        if(dot.hidden)continue;
+        const x=(year-minYear)/(maxYear-minYear)*w;
+        let lane=lanes.findIndex(last=>x-last>=19);
+        if(lane===-1)lane=lanes.length;
+        lanes[lane]=x;dot.style.top=lane*18+"px";
+    }
+    layer.style.height=Math.max(18,lanes.length*18)+"px";
 }
 
 function processMarkers() {
@@ -255,6 +291,7 @@ function step(direction) {
 
 function changeView(view) {
     state.view=view;
+    document.querySelector(".workspace").dataset.view=view;
     for (const button of document.querySelectorAll(".tab")) {
         const active=button.dataset.view===view;
         button.classList.toggle("active",active);
@@ -263,6 +300,7 @@ function changeView(view) {
         $("view-"+button.dataset.view).hidden=!active;
     }
     if (view==="globe") requestAnimationFrame(resizeGlobe);
+    if (view==="lineage") scheduleLineageLayout();
     updateUI(true);
 }
 
@@ -501,77 +539,126 @@ $("zoom-in").addEventListener("click",()=>zoomBy(1.25));
 $("zoom-out").addEventListener("click",()=>zoomBy(.8));
 $("reset-camera").addEventListener("click",resetCamera);
 
+const laneOrder=["russian","hebrew","georgian","greek","margarit","sevgili","menderes","zar","tamo","latvian","ladino"];
+const graphNotes={
+    unknown:"The shared antecedent is unknown. The Serbian tunes are separate early recordings; a dotted link marks their partial melodic relationship.",
+    russian:"A Russian-origin hypothesis is plausible from the earliest recordings, but the dashed links are not proven borrowing routes.",
+    slavic:"An older common Slavic tune could explain the parallel versions without making the Russian romance the original composition.",
+    hub:"Constantinople may have been a transmission hub for Greek, Turkish, Sephardic and Balkan repertoire. The routes remain hypothetical."
+};
+const branchEntries=new Map(branches.map(b=>[b.id,events.filter(e=>e.branch===b.id).sort((a,c)=>a.year-c.year)]));
+let graphScale=1,graphFit="width",graphBranches=[],graphRows=[],graphLayoutFrame=0;
+
+function inlineEventDetails(e) {
+    const links=[...new Set(e.sources)].map(sourceLink).join("");
+    const media=mediaLinks(e);
+    return `<div class="graph-detail"><p><strong>${esc(e.title)}</strong></p><p>${esc(e.date)} · ${esc(e.place)}<br>${esc(statuses[e.status])} · ${esc(kinds[e.kind])}</p>${e.catalog?`<p>${esc(e.catalog)}</p>`:""}<p>${esc(e.note)}</p>${media}${links?`<ul class="event-sources">${links}</ul>`:""}${e.coords?`<button data-globe-event="${esc(e.id)}">Show on globe</button>`:""}</div>`;
+}
+
 function buildLineage() {
-    const W=1640, H=branches.length*62+52, timelineX=590, endX=W-35;
-    const x=year=>timelineX+(year-minYear)/(maxYear-minYear)*(endX-timelineX);
-    const rowY=i=>52+i*62;
-    const root={x:12,y:rowY(5),w:132,h:50};
-    const nodes=new Map();
-    for(const [i,b] of branches.entries()){
-        const depth=b.parent==="root"?1:b.parent==="sevgili"?3:2;
-        nodes.set(b.id,{x:depth===1?162:depth===2?307:442,y:rowY(i),w:depth===3?136:140,h:42,b});
-    }
+    const graph=$("lineage-graph");
     const rootName={unknown:"Unknown antecedent",russian:"Russian antecedent?",slavic:"Common Slavic ancestor?",hub:"Early circulation hub?"}[state.hypothesis];
-    const lines=[],boxes=[],eventButtons=[];
-    const line=(from,to,solid,color,override=false)=>{
-        const ax=from.x+from.w,ay=from.y,bx=to.x,by=to.y;
-        let d;
-        if(override&&bx<=ax){
-            const side=Math.min(from.x,to.x)-10;
-            d=`M ${from.x} ${ay} C ${side} ${ay}, ${side} ${by}, ${to.x} ${by}`;
-        }else{
-            const middle=(ax+bx)/2;
-            d=`M ${ax} ${ay} C ${middle} ${ay}, ${middle} ${by}, ${bx} ${by}`;
-        }
-        lines.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" opacity=".8" ${solid?"":'stroke-dasharray="4 4"'}/>`);
+    const openNodes=new Set([...graph.querySelectorAll("details[open]")].map(e=>e.id));
+    const cells=years.map((year,i)=>{
+        const inner=laneOrder.map(id=>{
+            const b=branchById.get(id), entries=branchEntries.get(id), first=entries[0];
+            const header=first.year===year?`<details class="graph-node graph-branch" id="branch-${id}" data-branch="${id}" style="--branch:${b.color}" ${openNodes.has("branch-"+id)?"open":""}>
+                <summary>${esc(b.label)}<small>${esc(b.name)} · ${esc(first.date)}</small></summary>
+                <div class="graph-detail"><p>Earliest catalogue witness: ${esc(first.date)}. ${entries.length} occurrences, ${first.year}–${entries.at(-1).year}.</p><p>${esc(first.note)}</p><ul class="event-sources">${first.sources.map(sourceLink).join("")}</ul></div></details>`:"";
+            const list=entries.filter(e=>e.year===year).map(e=>`<details class="graph-node graph-event" id="node-${e.id}" data-event-id="${e.id}" style="--branch:${b.color}" ${openNodes.has("node-"+e.id)?"open":""}><summary title="${esc(e.date+" · "+e.title+" · "+e.artist)}"><i class="branch-dot"></i><span>${esc(e.artist)}</span></summary>${inlineEventDetails(e)}</details>`).join("");
+            return `<div class="graph-cell" data-lane="${id}">${header}${list}</div>`;
+        }).join("");
+        const gap=i===years.length-1?0:Math.min(42,(years[i+1]-year-1)*3);
+        return `<div class="lineage-year" data-year="${year}" style="margin-bottom:${gap}px"><time>${year}</time>${inner}</div>`;
+    }).join("");
+    graph.innerHTML=`<svg class="lineage-svg" id="lineage-edges" aria-hidden="true"></svg><div class="lineage-root-row"><details class="graph-node graph-root-node" id="lineage-root" ${openNodes.has("lineage-root")?"open":""}><summary>${rootName}</summary><div class="graph-detail">${esc(graphNotes[state.hypothesis])}</div></details></div>${cells}`;
+    graphEvents=[...graph.querySelectorAll(".graph-event")];
+    graphBranches=[...graph.querySelectorAll(".graph-branch")];
+    graphRows=[...graph.querySelectorAll(".lineage-year")];
+    for(const node of graph.querySelectorAll("details")){
+        node.addEventListener("toggle",scheduleLineageLayout);
+        node.querySelector("summary").addEventListener("click",()=>{
+            if(node.open)return;
+            if(node.dataset.eventId)selectEvent(node.dataset.eventId,{move:false});
+            if(graphScale<.85){
+                zoomLineage(1/graphScale);
+                requestAnimationFrame(()=>node.scrollIntoView({block:"nearest",inline:"nearest"}));
+            }
+        });
+    }
+    lastGraphHypothesis=state.hypothesis;
+    $("hypothesis-note").textContent=graphNotes[state.hypothesis];
+    scheduleLineageLayout();
+}
+
+function layoutLineage() {
+    graphLayoutFrame=0;
+    if(state.view!=="lineage")return;
+    const graph=$("lineage-graph"),scroll=$("lineage-scroll"),svg=$("lineage-edges");
+    if(!svg||!scroll.clientWidth)return;
+    const W=graph.offsetWidth,H=graph.offsetHeight,box=graph.getBoundingClientRect();
+    const rect=node=>{
+        const r=node.getBoundingClientRect();
+        return {x:(r.left-box.left+r.width/2)/graphScale,y:(r.top-box.top)/graphScale,bottom:(r.bottom-box.top)/graphScale};
+    };
+    const roots=new Map(graphBranches.map(n=>[n.dataset.branch,rect(n)]));
+    const root=rect($("lineage-root"));
+    const paths=[];
+    const edge=(x1,y1,x2,y2,color,solid)=>{
+        const mid=Math.min(y2-4,y1+Math.max(8,(y2-y1)*.52));
+        paths.push(`<path d="M ${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.7" opacity=".8" ${solid?"":'stroke-dasharray="4 4"'}/>`);
     };
     for(const b of branches){
-        const node=nodes.get(b.id);
+        const p=roots.get(b.id),entries=branchEntries.get(b.id);
+        const end=rect($("node-"+entries.at(-1).id)).bottom;
+        paths.push(`<path d="M ${p.x} ${p.bottom} V ${Math.max(end,p.bottom)}" stroke="${b.color}" stroke-opacity=".38" stroke-width="1.5" fill="none"/>`);
         let parent=b.parent;
         if(state.hypothesis==="russian"&&parent==="root"&&b.id!=="russian")parent="russian";
         if(state.hypothesis==="hub"&&["margarit","ladino","zar","tamo"].includes(b.id))parent="greek";
-        const source=parent==="root"?root:nodes.get(parent);
-        line(source,node,b.relation==="adaptation",b.color,parent!==b.parent);
-        const branchEvents=events.filter(e=>e.branch===b.id).sort((a,c)=>a.year-c.year);
-        lines.push(`<path d="M ${node.x+node.w} ${node.y} H ${endX}" stroke="${b.color}" stroke-opacity=".23" stroke-width="1.3" fill="none"/>`);
-        boxes.push(`<rect x="${node.x}" y="${node.y-node.h/2}" width="${node.w}" height="${node.h}" rx="7" fill="${b.color}" fill-opacity=".12" stroke="${b.color}" stroke-opacity=".68"/><text class="graph-family" x="${node.x+node.w/2}" y="${node.y-1}" text-anchor="middle">${esc(b.label)}</text><text class="graph-text" x="${node.x+node.w/2}" y="${node.y+12}" text-anchor="middle">${esc(b.name)}</text>`);
-        const columns=new Map();
-        for(const e of branchEvents){
-            const px=x(e.year);
-            let slot=0;
-            while((columns.get(slot)||[]).some(a=>Math.abs(a-px)<16))slot++;
-            if(!columns.has(slot))columns.set(slot,[]);
-            columns.get(slot).push(px);
-            const offset=[0,-16,16,-24,24,-8,8][slot]??(slot%2?-(slot+1)*3:slot*3);
-            eventButtons.push(`<button class="graph-event" data-event="${esc(e.id)}" style="left:${px}px;top:${node.y+offset}px;--branch:${b.color}" aria-label="${esc(e.date+" · "+e.title+" · "+e.artist)}" title="${esc(e.date+" · "+e.title+" · "+e.artist)}"></button>`);
-        }
+        const from=parent==="root"?root:roots.get(parent);
+        const y1=parent==="root"?from.bottom:Math.max(from.bottom,Math.min(p.y-14,rect($("node-"+branchEntries.get(parent).at(-1).id)).bottom));
+        edge(from.x,Math.min(y1,p.y-4),p.x,p.y,b.color,b.relation==="adaptation");
     }
-    const zar=nodes.get("zar"),tamo=nodes.get("tamo");
-    lines.push(`<path d="M ${zar.x+zar.w/2} ${zar.y+zar.h/2} V ${tamo.y-tamo.h/2}" fill="none" stroke="#89b7df" stroke-width="1.5" stroke-dasharray="4 3"><title>Partial melodic incorporation / combination in later versions</title></path>`);
-    const axes=[];
-    for(const year of [1900,1910,1920,1930,1940,1950,1960,1970,1980,1990,2000,2010,2022]){
-        axes.push(`<line x1="${x(year)}" y1="31" x2="${x(year)}" y2="${H-12}" stroke="#c8d6e3" stroke-opacity=".09"/><text x="${x(year)}" y="19" text-anchor="middle" class="graph-axis">${year}</text>`);
-    }
-    const rootBox=`<rect x="${root.x}" y="${root.y-root.h/2}" width="${root.w}" height="${root.h}" rx="8" fill="#9eaab6" fill-opacity=".11" stroke="#9eaab6" stroke-dasharray="4 3"/><text x="${root.x+root.w/2}" y="${root.y-3}" class="graph-root" text-anchor="middle">${esc(rootName)}</text><text x="${root.x+root.w/2}" y="${root.y+13}" class="graph-text" text-anchor="middle">Not established</text>`;
-    const graph=$("lineage-graph");
-    graph.style.width=W+"px";graph.style.height=H+"px";
-    graph.innerHTML=`<svg class="lineage-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${axes.join("")}<line id="graph-caret" x1="${x(state.year)}" x2="${x(state.year)}" y1="27" y2="${H-10}" stroke="#f5cd64" stroke-opacity=".48" stroke-dasharray="3 4"/>${lines.join("")}${rootBox}${boxes.join("")}</svg>${eventButtons.join("")}`;
-    graphEvents=[...graph.querySelectorAll(".graph-event")];
-    graphCaret={el:$("graph-caret"),x};
-    lastGraphHypothesis=state.hypothesis;
-    const notes={unknown:"The shared antecedent is unknown. The Serbian tunes are separate early recordings; a dotted link marks their partial melodic relationship.",russian:"A Russian-origin hypothesis is plausible from the earliest recordings, but the dashed links are not proven borrowing routes.",slavic:"An older common Slavic tune could explain the parallel versions without making the Russian romance the original composition.",hub:"Constantinople may have been a transmission hub for Greek, Turkish, Sephardic and Balkan repertoire. The routes remain hypothetical."};
-    $("hypothesis-note").textContent=notes[state.hypothesis];
+    const zar=roots.get("zar"),tamo=roots.get("tamo");
+    paths.push(`<path d="M ${zar.x} ${zar.y+12} H ${tamo.x} V ${tamo.y+12}" fill="none" stroke="#89b7df" stroke-dasharray="4 3" stroke-width="1.5"><title>Partial melodic relationship</title></path>`);
+    svg.setAttribute("width",W);svg.setAttribute("height",H);
+    svg.innerHTML=paths.join("");
+    if(graphFit)graphScale=clamp(graphFit==="all"?Math.min(scroll.clientWidth/W,scroll.clientHeight/H):scroll.clientWidth/W,graphFit==="all"?.08:.5,1.3);
+    graph.style.transform=`scale(${graphScale})`;
+    $("lineage-size").style.width=Math.ceil(W*graphScale)+"px";
+    $("lineage-size").style.height=Math.ceil(H*graphScale)+"px";
+    $("lineage-zoom").textContent=Math.round(graphScale*100)+"%";
+}
+
+function scheduleLineageLayout() {
+    if(!graphLayoutFrame)graphLayoutFrame=requestAnimationFrame(layoutLineage);
+}
+
+function zoomLineage(factor) {
+    const scroll=$("lineage-scroll");
+    const oldScale=graphScale,x=(scroll.scrollLeft+scroll.clientWidth/2)/oldScale,y=(scroll.scrollTop+scroll.clientHeight/2)/oldScale;
+    graphFit=null;graphScale=clamp(graphScale*factor,.08,2.2);
+    // Keep coordinates consistent while measuring the old transformed diagram.
+    $("lineage-graph").style.transform=`scale(${graphScale})`;
+    layoutLineage();
+    scroll.scrollLeft=x*graphScale-scroll.clientWidth/2;scroll.scrollTop=y*graphScale-scroll.clientHeight/2;
 }
 
 function renderLineage() {
     if(lastGraphHypothesis!==state.hypothesis||!graphEvents.length)buildLineage();
-    for(const button of graphEvents){
-        const e=byId.get(button.dataset.event);
-        button.classList.toggle("hollow",e.year>state.year||!matches(e));
-        button.classList.toggle("uncertain",e.status!=="documented");
-        button.classList.toggle("selected",e.id===state.selected);
+    for(const node of graphEvents){
+        const e=byId.get(node.dataset.eventId);
+        node.classList.toggle("future",e.year>state.year);
+        node.classList.toggle("filtered",!matches(e));
+        node.classList.toggle("uncertain",e.status!=="documented");
+        node.classList.toggle("selected",e.id===state.selected);
     }
-    const x=graphCaret.x(state.year);graphCaret.el.setAttribute("x1",x);graphCaret.el.setAttribute("x2",x);
+    for(const node of graphBranches){
+        const entries=branchEntries.get(node.dataset.branch);
+        node.classList.toggle("future",entries[0].year>state.year);
+        node.classList.toggle("filtered",!entries.some(matches));
+    }
+    for(const row of graphRows)row.classList.toggle("current",+row.dataset.year===state.year);
 }
 
 function renderCatalogue() {
@@ -597,11 +684,22 @@ for(const year of years){
     button.className="timeline-dot";button.style.left=(year-minYear)/(maxYear-minYear)*100+"%";
     const entries=events.filter(e=>e.year===year);
     button.title=entries.map(e=>e.date+" — "+e.title).join("\n");
-    button.setAttribute("aria-label",year+": "+entries.length+" occurrences");
-    button.addEventListener("click",()=>{stopPlayback();setYear(year);});
+    button.setAttribute("aria-label",year+": "+entries.length+" occurrence"+(entries.length===1?"":"s"));
+    button.addEventListener("click",()=>{
+        stopPlayback();setYear(year);
+        if(state.view==="lineage"){
+            const node=state.selected&&$("node-"+state.selected);
+            if(node){node.open=true;scheduleLineageLayout();requestAnimationFrame(()=>node.scrollIntoView({block:"nearest",inline:"nearest"}));}
+        }
+    });
     $("timeline-dots").append(button);timelineDots.set(year,button);
 }
-$("bibliography").innerHTML=Object.keys(sources).map(sourceLink).join("");
+const bibliographyURLs=new Set();
+$("bibliography").innerHTML=Object.keys(sources).filter(key=>{
+    const link=resolveLink(...sources[key]);
+    if(!link||bibliographyURLs.has(link[1]))return false;
+    bibliographyURLs.add(link[1]);return true;
+}).map(sourceLink).join("");
 $("year-range").addEventListener("input",e=>{const year=+e.target.value;stopPlayback();setYear(year,{move:false});});
 $("year-range").addEventListener("change",()=>{const event=selectedEvent();if(event?.coords&&state.follow)focusCamera(event.coords);});
 $("play").addEventListener("click",togglePlayback);
@@ -612,6 +710,13 @@ $("play-mode").addEventListener("change",e=>{state.mode=e.target.value;if(state.
 $("tradition-filter").addEventListener("change",e=>{stopPlayback();state.tradition=e.target.value;resetSelection();});
 $("evidence-filter").addEventListener("change",e=>{stopPlayback();state.evidence=e.target.value;resetSelection();});
 $("hypothesis").addEventListener("change",e=>{state.hypothesis=e.target.value;renderLineage();});
+$("lineage-zoom-in").addEventListener("click",()=>zoomLineage(1.25));
+$("lineage-zoom-out").addEventListener("click",()=>zoomLineage(.8));
+$("lineage-fit-width").addEventListener("click",()=>{graphFit="width";layoutLineage();});
+$("lineage-fit-all").addEventListener("click",()=>{graphFit="all";layoutLineage();$("lineage-scroll").scrollTo(0,0);});
+$("lineage-scroll").addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomLineage(e.deltaY<0?1.12:1/1.12);}},{passive:false});
+new ResizeObserver(scheduleLineageLayout).observe($("lineage-scroll"));
+new ResizeObserver(layoutTimelineDots).observe($("timeline-dots"));
 $("catalogue-search").addEventListener("input",e=>{state.query=e.target.value;renderCatalogue();});
 for(const button of document.querySelectorAll(".tab")){
     button.addEventListener("click",()=>changeView(button.dataset.view));
@@ -623,8 +728,13 @@ for(const button of document.querySelectorAll(".tab")){
     });
 }
 document.addEventListener("click",e=>{
+    const globeButton=e.target.closest("[data-globe-event]");
+    if(globeButton){changeView("globe");selectEvent(globeButton.dataset.globeEvent);return;}
     const button=e.target.closest("[data-event]");
-    if(button)selectEvent(button.dataset.event,{keepCountry:!!button.closest("#event-panel")});
+    if(button){
+        selectEvent(button.dataset.event,{keepCountry:!!button.closest("#event-panel")});
+        if(state.view==="lineage"){const node=$("node-"+button.dataset.event);if(node){node.open=true;scheduleLineageLayout();requestAnimationFrame(()=>node.scrollIntoView({block:"nearest",inline:"nearest"}));}}
+    }
 });
 new ResizeObserver(resizeGlobe).observe($("view-globe"));
 changeView(state.view);

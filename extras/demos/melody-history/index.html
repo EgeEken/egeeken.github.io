@@ -63,7 +63,7 @@
                         <div class="view-intro">
                             <div>
                                 <h2>Musical lineage</h2>
-                                <p>Each branch is a repertoire, not a proven chain of borrowing. Select a year marker to explore its evidence.</p>
+                                <p>Time runs downward. Open any branch or occurrence to read its evidence in place.</p>
                             </div>
                             <label class="hypothesis-label">Origin hypothesis
                                 <select id="hypothesis">
@@ -75,8 +75,15 @@
                             </label>
                         </div>
                         <div class="branch-legend"><span><i></i> Adaptation / version family</span><span><i class="dashed"></i> Uncertain relationship</span><span><i class="hollow"></i> Future or filtered event</span></div>
-                        <div class="lineage-scroll" tabindex="0" aria-label="Scrollable time-aligned lineage diagram">
-                            <div id="lineage-graph"></div>
+                        <div class="lineage-tools" aria-label="Lineage zoom controls">
+                            <button id="lineage-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+                            <output id="lineage-zoom">100%</output>
+                            <button id="lineage-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+                            <button id="lineage-fit-width">Fit width</button>
+                            <button id="lineage-fit-all">Fit all</button>
+                        </div>
+                        <div class="lineage-scroll" id="lineage-scroll" tabindex="0" aria-label="Scrollable, zoomable chronological lineage diagram">
+                            <div id="lineage-size"><div id="lineage-graph"></div></div>
                         </div>
                         <p class="graph-note" id="hypothesis-note"></p>
                     </div>
@@ -99,16 +106,18 @@
             </div>
             <div class="timeline" aria-label="Historical timeline">
                 <div class="transport">
-                    <button id="step-back" title="Previous occurrence" aria-label="Previous occurrence">|◀</button>
-                    <button id="play" class="play-button" title="Play timeline" aria-label="Play timeline"><span id="play-icon">▶</span></button>
-                    <button id="step-forward" title="Next occurrence" aria-label="Next occurrence">▶|</button>
+                    <button id="step-back" title="Previous occurrence" aria-label="Previous occurrence"><span class="transport-icon previous" aria-hidden="true"></span></button>
+                    <button id="play" class="play-button" title="Play timeline" aria-label="Play timeline"><span id="play-icon" class="transport-icon play" aria-hidden="true"></span></button>
+                    <button id="step-forward" title="Next occurrence" aria-label="Next occurrence"><span class="transport-icon next" aria-hidden="true"></span></button>
                 </div>
                 <output id="current-year" for="year-range">2022</output>
                 <div class="timeline-track">
                     <div class="timeline-layers">
-                        <div class="timeline-rail"><div id="timeline-progress"></div></div>
                         <div class="timeline-dots" id="timeline-dots"></div>
-                        <input id="year-range" type="range" min="1900" max="2022" value="2022" aria-label="Year">
+                        <div class="timeline-scrubber">
+                            <div class="timeline-rail"><div id="timeline-progress"></div></div>
+                            <input id="year-range" type="range" min="1900" max="2022" value="2022" aria-label="Year">
+                        </div>
                     </div>
                     <div class="timeline-ticks" aria-hidden="true"><span>1900</span><span>1920</span><span>1940</span><span>1960</span><span>1980</span><span>2000</span><span>2022</span></div>
                 </div>
@@ -117,6 +126,7 @@
                     <label class="sr-only" for="play-mode">Playback mode</label>
                     <select id="play-mode" aria-label="Playback mode"><option value="story">Story playback</option><option value="chronological">Chronological</option></select>
                 </div>
+                <div id="year-occurrences" class="year-occurrences" aria-label="Occurrences at selected year"></div>
             </div>
         </div>
         <div class="recent-panel">
@@ -129,7 +139,7 @@
                 <h2>One melodic family, no established birthplace</h2>
                 <p>The earliest securely dated recording currently located is Russian (Moscow, 1908). Earlier textual witnesses and an undated Constantinople score are valuable leads, not proof of an origin. This catalogue includes musical relatives, quotations and adaptations, which need not share every phrase.</p>
                 <p>Country colors use the earliest dated musical evidence in present-day borders, including historical performance contexts and published notation. Text-only witnesses, tentative leads and ambiguously located recordings do not establish country dates. Pins show a known city or a visibly approximate country-level location; evidence with no geographical anchor remains in the catalogue. Approximate dates and ranges are placed at a representative year, with their full qualifications in the event descriptions.</p>
-                <p>Solid lineage connections identify known repertoire adaptations or version families; dashed lines indicate uncertain relationships or hypotheses. No line proves that a particular performer heard a particular recording. The media links point to archives, labels and other external listening sources; not all transfers or melodic matches have been independently audited. This is a working research catalogue.</p>
+                <p>Solid lineage connections identify known repertoire adaptations or version families; dashed lines indicate uncertain relationships or hypotheses. No line proves that a particular performer heard a particular recording. The media links point to archives, labels and other external listening sources; Unreachable or unverified links have been hidden or replaced; a site may still have regional restrictions. Not all melodic matches have been independently audited. This is a working research catalogue.</p>
                 <h3>Bibliography</h3>
                 <ol class="bibliography" id="bibliography"></ol>
                 <p class="attribution">Map data: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, 1:110m admin-0 countries (public domain). Present-day boundaries shown for orientation; historical geography is described in the entries. Globe rendering: <a href="https://d3js.org/" target="_blank" rel="noopener">D3 7.8.5</a>.</p>
