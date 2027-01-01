@@ -120,54 +120,6 @@
         "height": 2384
     },
     {
-        "file": "16.JPG",
-        "tags": [
-            "OTHER"
-        ],
-        "width": 2832,
-        "height": 4240
-    },
-    {
-        "file": "DSC03092.JPG",
-        "tags": [
-            "OTHER"
-        ],
-        "width": 4240,
-        "height": 2384
-    },
-    {
-        "file": "DSC03326.JPG",
-        "tags": [
-            "OTHER"
-        ],
-        "width": 4240,
-        "height": 2384
-    },
-    {
-        "file": "DSC03397.JPG",
-        "tags": [
-            "ANIMALS"
-        ],
-        "width": 4240,
-        "height": 2384
-    },
-    {
-        "file": "DSC03617.JPG",
-        "tags": [
-            "OTHER"
-        ],
-        "width": 4240,
-        "height": 2832
-    },
-    {
-        "file": "DSC03630.JPG",
-        "tags": [
-            "ANIMALS"
-        ],
-        "width": 4240,
-        "height": 2832
-    },
-    {
         "file": "DSC05547.JPG",
         "tags": [
             "ANIMALS",
@@ -196,16 +148,6 @@
         ],
         "width": 4240,
         "height": 2832
-    },
-    {
-        "file": "DSC05630.JPG",
-        "tags": [
-            "OTHER",
-            "EVENTS",
-            "MOMENTS_LAB_OFF_SITE"
-        ],
-        "width": 2832,
-        "height": 4240
     },
     {
         "file": "DSC05776.JPG",
@@ -422,5 +364,141 @@
         ],
         "width": 4240,
         "height": 2410
+    },
+    {
+        "file": "DSC00886-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 2640,
+        "height": 3754
+    },
+    {
+        "file": "DSC01251.JPG",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 7008,
+        "height": 4672
+    },
+    {
+        "file": "DSC01920-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 1751,
+        "height": 1751
+    },
+    {
+        "file": "DSC02091-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 3039,
+        "height": 4051
+    },
+    {
+        "file": "DSC02443-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 2374,
+        "height": 3033
+    },
+    {
+        "file": "DSC02639.JPG",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 7008,
+        "height": 4672
+    },
+    {
+        "file": "DSC03092-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 2447,
+        "height": 2447
+    },
+    {
+        "file": "DSC04735-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 4672,
+        "height": 3504
+    },
+    {
+        "file": "DSC04877-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 2913,
+        "height": 1941
+    },
+    {
+        "file": "DSC04887-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 1714,
+        "height": 2572
+    },
+    {
+        "file": "DSC04894-raw-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 3405,
+        "height": 2270
+    },
+    {
+        "file": "DSC05393-raw-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 1515,
+        "height": 2273
+    },
+    {
+        "file": "DSC05778-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 2757,
+        "height": 1838
+    },
+    {
+        "file": "DSC08672-edited.jpg",
+        "tags": [
+            "ANIMALS"
+        ],
+        "width": 2431,
+        "height": 3647
+    },
+    {
+        "file": "DSC01893-edited.jpg",
+        "tags": [
+            "OTHER"
+        ],
+        "width": 2707,
+        "height": 4060
+    },
+    {
+        "file": "DSC04963.JPG",
+        "tags": [
+            "OTHER"
+        ],
+        "width": 4672,
+        "height": 7008
+    },
+    {
+        "file": "DSC05056-raw-edited.jpg",
+        "tags": [
+            "OTHER"
+        ],
+        "width": 7028,
+        "height": 4688
     }
 ]
