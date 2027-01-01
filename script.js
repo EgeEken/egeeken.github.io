@@ -86,6 +86,17 @@ function setupPhotoFilters(gallery, photos) {
                 !tags.includes(category) || (category === 'EVENTS' && !tags.includes(selectedEvent))
             );
         });
+        const visible = Array.from(gallery.querySelectorAll('img:not([hidden])'));
+        const shuffled = visible.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        if (visible.length > 1 && shuffled.every((img, i) => img === visible[i])) {
+            shuffled.push(shuffled.shift());
+        }
+        gallery.append(...shuffled);
+
         categories.forEach(button => {
             const active = button.dataset.tag === category;
             button.classList.toggle('active', active);
@@ -102,9 +113,6 @@ function setupPhotoFilters(gallery, photos) {
 
     categories.forEach(button => button.addEventListener('click', () => {
         category = button.dataset.tag;
-        if (category === 'EVENTS') {
-            selectedEvent = availableEvents.find(event => event.tag === 'FIGHT_NIGHT_9')?.tag || availableEvents[0]?.tag;
-        }
         render();
     }));
     eventRow.addEventListener('click', event => {
